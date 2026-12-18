@@ -1,0 +1,33 @@
+:root{--bg:#eef4ff;--card:#fff;--ink:#14213d;--mut:#5b6b8c;--pri:#2f6bff;--ok:#16a34a;--bad:#dc2626;--warn:#f59e0b;--line:#d7e1f5}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 "Nunito",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1100px;margin:0 auto;padding:20px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--pri);color:#fff;padding:12px 20px}
+header.top b{font-size:20px}header.top .sp{flex:1}header.top a,header.top button{color:#fff}
+.card{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 4px 18px #2f6bff14;margin-bottom:18px}
+h1{font-size:26px;margin:0 0 12px}h2{font-size:20px;margin:0 0 10px}
+label{display:block;font-weight:700;margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:11px 18px;background:var(--pri);color:#fff;cursor:pointer}
+button.ghost{background:transparent;border:2px solid currentColor;padding:8px 14px}
+button.gray{background:#e6ecf8;color:var(--ink)}button.red{background:var(--bad)}button.green{background:var(--ok)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:160px}
+.msg{min-height:1.4em;margin-top:8px;font-weight:700}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+table{width:100%;border-collapse:collapse}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mut);text-transform:uppercase}
+.code{font:900 64px/1 "Rubik",monospace;letter-spacing:8px;color:var(--pri)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:#e6ecf8;font-size:13px;font-weight:800}
+.pill.ok{background:#dcfce7;color:#166534}.pill.off{background:#fee2e2;color:#991b1b}
+tr.help td{background:#fff7d6}.hand{font-size:20px;animation:wv 1s infinite}@keyframes wv{50%{transform:rotate(20deg)}}
+.bar{height:10px;background:#e6ecf8;border-radius:9px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--ok)}
+.mut{color:var(--mut)}.big{font-size:20px}
+#qr img,#qr canvas{width:170px;height:170px}
+.hide{display:none!important}
+iframe.lesson{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
+
+.petc{font-size:26px;margin-right:6px;vertical-align:middle}
+button.sm{padding:5px 10px;font-size:13px}
+.ovl{position:fixed;inset:0;background:#0b0e2699;z-index:50;display:grid;place-items:center;padding:14px}
+.nbv{max-width:960px;width:100%;max-height:92vh;overflow:auto}
+.nbv img{width:100%;border:2px solid #dfe6f5;border-radius:12px;margin-top:10px;background:#fff}
+.nbtxt{white-space:pre-wrap;background:#f4f7ff;border-radius:12px;padding:10px 14px;font:inherit;margin:10px 0 0}

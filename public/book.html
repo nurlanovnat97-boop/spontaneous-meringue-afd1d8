@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Книга уроков на учебный год</title>
+<meta name="claude:search" content="Интерактивная книга уроков на весь учебный год: информатика 5–11, цифровая грамотность 2–4 и робототехника 1–7 по четвертям и темам КТП. Обложка открывается, страницы перелистываются, урок открывается внутри книги с тренажёром, заданиями и тестом, а в конце ученик собирает отчёт для учителя. Синий чертёжный стиль, похоже на электронный учебник.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dfe9fb,#06142e);--ink:light-dark(#0b1e3f,#e9f0ff);--blue:light-dark(#0b3d91,#0f2c63);--y:#ffc21a;--paper:light-dark(#fbfdff,#0d2450);--rule:light-dark(#dce7fb,#163a78);--line:light-dark(#c7d6f2,#1d3f7d);--soft:light-dark(#53627d,#a9b8d6);--acc:light-dark(#0b3d91,#ffc21a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100dvh}
+h1,h2,h3{font-family:"Russo One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid transparent;cursor:pointer;color:inherit;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.grid{background:var(--blue);color:#fff;background-image:linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px);background-size:28px 28px}
+.tag{display:inline-block;background:var(--y);color:#0b1e3f;font-weight:800;padding:2px 10px;border-radius:999px;font-size:13px}
+.yb{background:var(--y);color:#0b1e3f}
+/* stage */
+.stage{min-height:100dvh;display:grid;place-items:center;padding:24px max(3vw,12px);perspective:2200px}
+/* cover */
+#cover{width:min(460px,92vw);aspect-ratio:3/4;border-radius:6px 18px 18px 6px;position:relative;transform-origin:left center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.6,.05,.3,1),opacity .2s .8s;box-shadow:inset 14px 0 0 #00000033,0 30px 60px -20px #00000088;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(22px,5vw,40px)}
+#cover.open{transform:rotateY(-160deg);opacity:0}
+#cover h1{font-size:clamp(34px,8vw,52px);margin-top:12px}
+#cover p{margin:10px 0 0;opacity:.9;font-size:17px}
+#cover svg{width:100%;height:auto;max-height:42%}
+#cover .open-b{align-self:flex-start;margin-top:14px}
+/* book */
+#book{display:none;width:min(1240px,100%);position:relative}
+body.inbook #book{display:block}body.inbook #cover{display:none}
+.spread{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);background:var(--paper);border-radius:10px;box-shadow:0 30px 60px -24px #00000080;position:relative;min-height:min(86dvh,860px)}
+.spread::after{content:"";position:absolute;top:0;bottom:0;left:45%;width:40px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#00000022 48%,#00000033 50%,#00000022 52%,transparent);pointer-events:none}
+.page{padding:clamp(20px,3vw,40px);background-image:linear-gradient(var(--rule) 1px,transparent 1px);background-size:100% 32px;position:relative;overflow:hidden}
+.page h2{font-size:clamp(24px,3.2vw,32px)}
+.pl{border-right:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.top button{border-color:var(--line);font-size:15px}
+.subj{margin-top:18px}
+.subj h3{font-size:18px;color:var(--acc);margin-bottom:8px}
+.cl{display:grid;gap:6px}
+.cl button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:start;width:100%;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:8px 12px}
+.cl button[aria-current=true]{border-color:var(--y);box-shadow:inset 5px 0 var(--y)}
+.cl small{color:var(--soft);font-weight:700;white-space:nowrap}
+.gp{display:flex;gap:4px;flex-wrap:wrap}
+.hint{margin-top:22px;padding:14px 16px;border:2px dashed var(--line);border-radius:12px;font-size:15px;background:var(--paper)}
+.hint b{color:var(--acc)}
+/* course page */
+.chead .gp{margin:8px 0}
+.meter{display:flex;align-items:center;gap:10px;font-weight:800;margin:8px 0 14px}
+.meter i{display:block;height:10px;border-radius:9px;background:var(--line);flex:1;overflow:hidden}
+.meter i b{display:block;height:100%;background:var(--y)}
+.qt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.qt button{border:2px solid var(--line);background:var(--paper)}
+.qt button[aria-selected=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ls{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ls li{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:8px 12px}
+.ls .no{font:400 15px/1.1 "Russo One",sans-serif;color:var(--acc)}
+.ls .tp{font-weight:700;line-height:1.3}
+.ls .tp small{display:block;color:var(--soft);font-weight:700;font-size:13px}
+.ls .ready{border-color:var(--y)}
+.ls .go{background:var(--y);color:#0b1e3f}
+.ls .soon{font-size:13px;color:var(--soft);font-weight:800}
+.sor{display:inline-block;margin-inline-start:6px;font-size:12px;font-weight:800;color:#fff;background:#c2261b;border-radius:6px;padding:0 6px;vertical-align:middle}
+.own{font-size:13px;color:var(--soft);margin:10px 0 0}
+/* leaf */
+.leaf{position:absolute;top:0;bottom:0;transform-origin:left center;transform-style:preserve-3d;z-index:4;pointer-events:none}
+.leaf::before,.leaf::after{content:"";position:absolute;inset:0;background:var(--paper);background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,#00000000 70%,#00000018);background-size:100% 32px,100% 100%;backface-visibility:hidden;border-radius:0 10px 10px 0}
+.leaf::after{transform:rotateY(180deg);background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(270deg,#00000000 70%,#00000018)}
+.leaf.f{animation:turn .7s cubic-bezier(.45,.05,.35,1) forwards}
+.leaf.b{transform-origin:right center;animation:turnb .7s cubic-bezier(.45,.05,.35,1) forwards}
+@keyframes turn{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
+@keyframes turnb{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+/* reader */
+#reader{display:none;position:fixed;inset:0;z-index:10;flex-direction:column;background:var(--bg)}
+body.read #reader{display:flex}
+#reader.in{animation:rin .6s cubic-bezier(.45,.05,.35,1)}
+@keyframes rin{from{transform:perspective(1800px) rotateY(-70deg);transform-origin:left center;opacity:.2}to{transform:none;opacity:1}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px max(2vw,10px)}
+.bar button{border:2px solid #ffffff55;background:#ffffff14;color:#fff;font-size:15px}
+.bar .t{flex:1 1 220px;font-weight:800;line-height:1.25;font-size:15px}
+#frame{flex:1;border:0;width:100%;background:var(--bg)}
+#sendbox{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#0008;padding:16px}#sendbox.on{display:grid}
+#sendbox .sb{background:var(--bg);color:var(--ink,inherit);max-width:520px;width:100%;border-radius:16px;padding:22px;box-shadow:0 20px 60px #0006}
+#sendbox h3{margin:0 0 8px;font-size:22px}#sendbox p{margin:0 0 12px}
+#sendbox .sr{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+#sendbox a,#sendbox button{font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:10px 18px;border-radius:10px;border:2px solid #ffc21a;background:#ffc21a;color:#0b1e3f;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
+#sendbox button{background:transparent;color:inherit}#sendbox .su{font-size:13px;word-break:break-all;opacity:.75;margin-top:12px}
+
+#msg{text-align:center;font-weight:800}
+
+/* --- EduLab-like toolbar, panels, class picker --- */
+#tb{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px max(2vw,10px);background:var(--paper);border-bottom:2px solid var(--line)}
+body.read #tb{display:none}
+#tb .lg{display:flex;align-items:center;gap:8px;font:400 18px/1 "Russo One",sans-serif;color:var(--acc);margin-inline-end:auto}
+#tb .lg i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--blue);color:#fff;font-style:normal;font-size:17px}
+#tabs{display:flex;gap:4px;flex-wrap:wrap}
+#tabs a{text-decoration:none;color:inherit;font-weight:800;padding:8px 12px;border-radius:10px;border:2px solid transparent;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+#tabs a[aria-current=page]{background:var(--blue);color:#fff}
+#tb select,#tb .tbb{font:inherit;font-weight:800;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:inherit;padding:6px 10px}
+.stage{min-height:calc(100dvh - 64px)}
+.cls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 6px}
+.cls small{width:100%;font-weight:800;color:var(--soft);margin-top:4px}
+.cls button{min-width:46px;border:2px solid var(--line);background:var(--paper);padding:6px 10px}
+.cls button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#0b1e3f}
+.gc{display:inline-block;font-size:11px;font-weight:900;border-radius:6px;padding:0 6px;margin:3px 4px 0 0;background:var(--rule);color:var(--acc);border:1px solid var(--line)}
+.ls .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ls .stu{border:2px solid var(--line);background:var(--paper);font-size:14px}
+.sorc{margin:0 0 12px;padding:12px 14px;border-radius:12px;border:2px solid #c2261b;background:var(--paper)}
+.sorc b{color:#c2261b}.sorc p{margin:4px 0 0;font-size:14px}
+.qs{margin:0 0 12px;font-weight:800;color:var(--soft);font-size:14px}
+#panel{display:none;width:min(1240px,100%);background:var(--paper);border-radius:10px;box-shadow:0 30px 60px -24px #00000080;padding:clamp(18px,3vw,36px)}
+body.inpanel #panel{display:block}body.inpanel #cover,body.inpanel #book{display:none!important}
+#panel h2{font-size:clamp(24px,3.2vw,32px);margin-bottom:6px}
+#panel .sub{color:var(--soft);font-weight:700;margin:0 0 14px}
+.flt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.flt input,.flt select{font:inherit;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:inherit;padding:6px 12px}
+.flt input{flex:1 1 220px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.cd{border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--paper)}
+.cd .ic{font-size:30px;line-height:1}
+.cd h3{font-size:17px}
+.cd p{margin:0;font-size:14px;color:var(--soft);flex:1}
+.cd .tg{display:flex;gap:4px;flex-wrap:wrap}
+.cd .tg span{font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--rule)}
+.cd .rw{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cd a.op{background:var(--y);color:#0b1e3f;font-weight:800;text-decoration:none;border-radius:10px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center}
+.cd button{min-height:40px;padding:6px 10px;border:2px solid var(--line)}
+.cd .fav[aria-pressed=true]{background:var(--y);color:#0b1e3f;border-color:var(--y)}
+.cd small{color:var(--soft);font-weight:700}
+.add{margin-top:18px;padding:14px;border:2px dashed var(--line);border-radius:12px}
+.add h3{font-size:17px;margin-bottom:8px}
+.add form{display:flex;flex-wrap:wrap;gap:8px}
+.add input{font:inherit;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:inherit;padding:6px 12px;flex:1 1 200px}
+.add button{background:var(--blue);color:#fff}
+.my{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.my li{display:flex;gap:8px;align-items:center;justify-content:space-between;border:2px solid var(--line);border-radius:10px;padding:6px 10px}
+.my a{color:var(--acc);font-weight:800;word-break:break-word}
+.vg{margin-top:14px}.vg h3{font-size:18px;margin-bottom:6px}
+.note{font-size:13px;color:var(--soft);margin-top:12px}
+@media(max-width:899px){
+ .spread{grid-template-columns:1fr;min-height:0}.spread::after{display:none}
+ .pl{border-right:0}
+ #book[data-v=toc] .pr{display:none}#book[data-v=course] .pl{display:none}
+ .ls li{grid-template-columns:3.4em minmax(0,1fr)}.ls li>:last-child{grid-column:2}
+}
+@media(min-width:900px){.back-toc{display:none}}
+@media(prefers-reduced-motion:reduce){#cover,.leaf.f,.leaf.b,#reader.in{transition:none;animation:none}}
+.ls small.day{display:block;font-weight:800;opacity:.85}
+</style>
+</head>
+<body>
+<header id="tb">
+ <span class="lg"><i>📘</i><span data-i="brand">Книга уроков</span></span>
+ <nav id="tabs" aria-label="Разделы">
+  <a href="#toc" data-tab="book">📚 <span data-i="t_book">Книга</span></a>
+  <a href="#cat" data-tab="cat">🎮 <span data-i="t_cat">Каталог</span></a>
+  <a href="#vid" data-tab="vid">🎬 <span data-i="t_vid">Видеоуроки</span></a>
+  <a href="#robo" data-tab="robo">🛠️ <span data-i="t_robo">Робоинструкции</span></a>
+  <a href="#links" data-tab="links">🔗 <span data-i="t_links">Ссылки</span></a>
+ </nav>
+ <button class="tbb" id="thb" aria-label="Тема" title="Тема">🌓</button>
+ <select id="lgs" aria-label="Язык"><option value="ru">🌐 Русский</option><option value="kk">🌐 Қазақша</option></select>
+</header>
+<div class="stage">
+ <div id="cover" class="grid" role="region" aria-label="Обложка книги">
+  <div>
+   <span class="tag" data-i="year">2026–2027 учебный год</span>
+   <h1 data-i="brand">Книга уроков</h1>
+   <p data-i="cov">Информатика 5–11 · Цифровая грамотность 2–4 · Робототехника 1–7. Все темы по четвертям, каждый урок с тренажёром, заданиями и отчётом для учителя.</p>
+  </div>
+  <svg viewBox="0 0 400 220" role="img" aria-label="Сызба: экран с кодом, робот и шестерня">
+   <g fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="20" y="30" width="150" height="100" rx="8"/><path d="M70 150h50M95 130v20"/>
+    <path d="M40 60l18 14-18 14M68 98h40" stroke="#ffc21a"/>
+    <rect x="215" y="46" width="96" height="74" rx="12"/><circle cx="242" cy="80" r="8" fill="#ffc21a" stroke="none"/><circle cx="284" cy="80" r="8" fill="#ffc21a" stroke="none"/>
+    <path d="M263 46V26M252 26h22M232 120v30h62v-30M200 82h15M311 82h15"/>
+    <circle cx="352" cy="170" r="22"/><circle cx="352" cy="170" r="7"/><path d="M352 140v-8M352 200v8M322 170h-8M382 170h8"/>
+    <path d="M20 190h150M20 205h110" stroke="#ffc21a"/>
+   </g>
+  </svg>
+  <button class="yb open-b" id="openb" data-i="open">Открыть книгу</button>
+ </div>
+
+ <section id="panel" aria-live="polite"></section>
+ <div id="book" data-v="toc">
+  <div class="spread" id="spread">
+   <section class="page pl" id="pl" aria-label="Оглавление">
+    <div class="top"><h2 data-i="toc">Оглавление</h2><button id="closeb" data-i="close">Закрыть книгу</button></div>
+    <div class="cls" id="cls"></div>
+    <div id="toc"><p id="msg">Загружаю книгу…</p></div>
+    <div class="hint" data-ih="hint"><b>Как дать урок ученикам.</b> Откройте урок и отправьте классу ссылку на эту книгу через «Поделиться». В конце каждого урока ученик пишет имя и отправляет отчёт: задания, тренажёр, тест и самооценку.</div>
+   </section>
+   <section class="page pr" id="pr" aria-live="polite"></section>
+  </div>
+ </div>
+</div>
+
+<div id="sendbox" role="dialog" aria-modal="true" aria-labelledby="sbh"><div class="sb">
+ <h3 id="sbh"></h3><p id="sbp"></p>
+ <div class="sr"><a id="sblink" href="#" target="_blank" rel="noopener noreferrer"></a><button id="sbcopy"></button><button id="sbclose"></button></div>
+ <p class="sm" id="sbm" aria-live="polite"></p><p class="su" id="sbu"></p>
+</div></div>
+<div id="reader">
+ <div class="bar grid">
+  <button id="rback" data-i="back">← К урокам класса</button>
+  <span class="t" id="rt"></span>
+ </div>
+ <iframe id="frame" title="Урок"></iframe>
+</div>
+
+<script src="config.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const wide=()=>matchMedia('(min-width:900px)').matches;
+const PARTS={inf:'Информатика',dig:'Цифровая грамотность',rob:'Робототехника'};
+let C=[],cur=null,q={},busy=false;
+const num=u=>u.from===u.to?`№${u.from}`:`№${u.from}–${u.to}`;
+const course=id=>C.find(c=>c.id===id);
+let GR=(()=>{try{return localStorage.getItem('bk:gr')||''}catch(e){return ''}})();
+const gnum=c=>parseInt(c.grade,10);
+function clsPick(){
+ const gs=[...new Set(C.map(gnum))].sort((a,b)=>a-b),band=[[tr('g1'),g=>g<=4],[tr('g2'),g=>g>=5&&g<=9],[tr('g3'),g=>g>=10]];
+ $('cls').innerHTML=`<button data-gr="" aria-pressed="${!GR}">${tr('all')}</button>`+band.map(([n,f])=>`<small>${n}</small>`+gs.filter(f).map(g=>`<button data-gr="${g}" aria-pressed="${String(g)===GR}">${g}</button>`).join('')).join('');
+}
+function toc(){
+ clsPick();
+ $('toc').innerHTML=Object.entries(PARTS).map(([p,n])=>[p,tr('p_'+p),C.filter(c=>c.part===p&&(!GR||String(gnum(c))===GR))]).filter(x=>x[2].length).map(([p,n,cs])=>`<div class="subj"><h3>${n}</h3><div class="cl">${cs.map(c=>{const r=c.units.filter(u=>u.ch).length;return `<button data-c="${c.id}" aria-current="${c.id===cur}"><span><b>${esc(c.subj===n?c.grade:c.subj+', '+c.grade)}</b></span><small>${r} ${tr('of')} ${c.units.length}</small></button>`}).join('')}</div></div>`).join('')||`<p>${tr('none')}</p>`;
+}
+function qOf(c){const u=c.units.find(u=>u.ch);return q[c.id]||(u?u.q:1)}
+function page(c){
+ const qq=qOf(c),r=c.units.filter(u=>u.ch).length,us=c.units.filter(u=>u.q===qq);
+ const L=c.lang==='kk'?{q:'тоқсан',open:'▶ Сабақты бастау',stu:'👀 Оқушы ретінде',soon:'Дайындалуда',les:'сабақ',sor:'БЖБ',cov:'қамтиды',lsn:'сабақтар'}:{q:'четверть',open:'▶ Начать урок',stu:'👀 Как ученик',soon:'Готовится',les:'уроков',sor:'СОР',cov:'проверяет',lsn:'уроки'};
+ const nl=us.reduce((a,u)=>a+u.to-u.from+1,0);let prev=us.length?us[0].from:1;
+ const sors=us.filter(u=>u.sor).map(u=>{const cov=us.filter(x=>x.from>=prev&&x.to<=u.to),codes=[...new Set(cov.flatMap(x=>x.goals||[]))];const r=`<div class="sorc"><b>📝 ${esc(u.sor)}</b> · ${L.lsn} №${prev}–${u.to}<p>${esc(u.topic)}</p>${codes.length?`<p>${L.cov}: ${codes.map(g=>`<span class="gc">${esc(g)}</span>`).join('')}</p>`:''}</div>`;prev=u.to+1;return r}).join('');
+ $('pr').innerHTML=`<div class="top"><button class="back-toc" data-toc>← Оглавление</button></div>
+ <div class="chead"><h2>${esc(c.subj)}, ${esc(c.grade)}</h2>
+ <div class="meter">Готово ${r} из ${c.units.length}<i><b style="width:${r/c.units.length*100}%"></b></i></div></div>
+ <div class="qt" role="tablist">${[1,2,3,4].map(k=>`<button role="tab" data-q="${k}" aria-selected="${k===qq}">${k} ${L.q}</button>`).join('')}</div>
+ <p class="qs">${qq} ${L.q}: ${nl} ${L.les}${us.some(u=>u.sor)?` · ${us.filter(u=>u.sor).map(u=>esc(u.sor)).join(', ')}`:''}</p>${sors}
+ <ol class="ls">${us.map(u=>`<li class="${u.ch?'ready':''}"><span class="no">${num(u)}</span><span class="tp">${esc(u.topic)}${u.parts?`<small class="day">${c.lang==='kk'?`${u.part}/${u.parts}-күн`:`День ${u.part} из ${u.parts}`}${u.sub?`: ${esc(u.sub)}`:''}</small>`:''}${u.sor?`<span class="sor">${esc(u.sor)}</span>`:''}${u.sec?`<small>${esc(u.sec)}</small>`:''}${(u.goals||[]).map(g=>`<span class="gc">${esc(g)}</span>`).join('')}</span>${u.ch?`<span class="acts"><button class="go" data-l="${esc(u.ch)}">${L.open}</button><button class="stu" data-s="${esc(u.ch)}">${L.stu}</button></span>`:`<span class="soon">${L.soon}</span>`}</li>`).join('')}</ol>
+ ${c.own?`<p class="own">${tr('own')}</p>`:''}`;
+}
+function turn(el,dir,swap){
+ if(RM.matches){swap();return}
+ busy=true;const lf=document.createElement('div');lf.className='leaf '+(dir>0?'f':'b');
+ const sp=$('spread'),r=el.getBoundingClientRect(),s=sp.getBoundingClientRect();
+ lf.style.left=(r.left-s.left)+'px';lf.style.width=r.width+'px';sp.appendChild(lf);
+ setTimeout(swap,330);setTimeout(()=>{lf.remove();busy=false},720);
+}
+function show(){
+ const h=location.hash.slice(1);
+ if(!C.length)return;
+ document.body.classList.toggle('inpanel',PANELS.includes(h));tabs(h);
+ if(PANELS.includes(h)){document.body.classList.remove('read');document.body.classList.add('inbook');panel(h);return}
+ if(h.startsWith('l-')){openLesson(h.slice(2),1);return}
+ if(h.startsWith('s-')){openLesson(h.slice(2),0);return}
+ document.body.classList.remove('read');{const f=$('frame');f.removeAttribute('srcdoc');delete f.dataset.id}
+ if(!h){document.body.classList.remove('inbook');$('cover').classList.remove('open');return}
+ document.body.classList.add('inbook');
+ const id=h.startsWith('c-')?h.slice(2):null,c=id&&course(id);
+ const was=$('book').dataset.v,prev=cur;
+ if(c){
+  const go=()=>{cur=c.id;$('book').dataset.v='course';toc();page(c)};
+  if(prev===c.id&&was==='course'&&$('pr').innerHTML){go();return}
+  wide()?turn($('pr'),1,go):turn($('spread'),1,go);
+ }else{
+  const go=()=>{$('book').dataset.v='toc';if(!cur)cur=C[0].id;toc();page(course(cur))};
+  (!wide()&&was==='course')?turn($('spread'),-1,go):go();
+ }
+}
+function openLesson(id,tm){
+ let c=C.find(c=>c.units.some(u=>u.ch===id));if(!c)return;
+ const u=c.units.find(u=>u.ch===id);cur=c.id;
+ document.body.classList.add('inbook','read');
+ const fr=$('frame');
+ try{localStorage.setItem('l5:tm',tm?'1':'0')}catch(e){}
+ const key=id+':'+tm;
+ if(fr.dataset.id!==key){fr.dataset.id=key;loadLesson(id).then(h=>{if(fr.dataset.id===key)fr.srcdoc=h}).catch(()=>{if(fr.dataset.id===key)fr.srcdoc='<p style="font:16px sans-serif;padding:2em">'+(c.lang==='kk'?'Сабақ жүктелмеді. Бетті жаңартып көр.':'Урок не загрузился. Обнови страницу.')+'</p>'});const r=$('reader');r.classList.remove('in');void r.offsetWidth;r.classList.add('in')}
+ $('rt').textContent=`${tm?'👩‍🏫':'👀'} ${c.subj}, ${c.grade} · ${num(u)} · ${u.topic}${u.parts?(c.lang==='kk'?` · ${u.part}/${u.parts}-күн`:` · день ${u.part}/${u.parts}`):''}`;
+}
+const BUN={};function bkey(id){const m=id.match(/^(.*)-(\d+)$/);return m?m[1]+'-'+Math.floor((m[2]-1)/10):id+'-i'}
+function loadLesson(id){const k=bkey(id);if(!BUN[k])BUN[k]=fetch('b/'+k+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete BUN[k];throw e});return BUN[k].then(m=>{if(!(id in m))throw 0;return m[id]})}
+function theme(){try{const t=document.documentElement.dataset.theme,d=$('frame').contentDocument?.documentElement;if(!d)return;if(t)d.dataset.theme=t;else delete d.dataset.theme}catch(e){}}
+$('frame').addEventListener('load',theme);
+window.bookSend=(url,kk)=>{const L=kk?{h:'Есепті жіберу',p:'«Форманы ашу» батырмасын бас. Ашылған формада бәрі толтырылған, тек «Жіберу» батырмасын бас.',o:'Форманы ашу',c:'Сілтемені көшіру',x:'Жабу',ok:'Көшірілді. Браузерге қойып аш.'}:{h:'Отправка отчёта',p:'Нажми «Открыть форму». В форме всё уже заполнено, нажми там «Отправить».',o:'Открыть форму',c:'Скопировать ссылку',x:'Закрыть',ok:'Скопировано. Вставь в браузер и открой.'};
+ $('sbh').textContent=L.h;$('sbp').textContent=L.p;const a=$('sblink');a.href=url;a.textContent=L.o;$('sbcopy').textContent=L.c;$('sbclose').textContent=L.x;$('sbm').textContent='';$('sbu').textContent=url;
+ $('sbcopy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('sbm').textContent=L.ok}catch(e){const r=document.createRange();r.selectNodeContents($('sbu'));getSelection().removeAllRanges();getSelection().addRange(r)}};
+ $('sendbox').classList.add('on');a.focus()};
+$('sbclose').addEventListener('click',()=>$('sendbox').classList.remove('on'));
+$('sendbox').addEventListener('click',e=>{if(e.target.id==='sendbox')$('sendbox').classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('sendbox').classList.remove('on')});
+
+new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+$('openb').onclick=()=>{if(RM.matches){location.hash='toc';return}$('cover').classList.add('open');setTimeout(()=>location.hash='toc',820)};
+$('closeb').onclick=()=>{history.pushState(null,'',location.pathname+location.search);show()};
+$('rback').onclick=()=>{location.hash='c-'+cur};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||busy)return;
+ if(b.dataset.c){location.hash='c-'+b.dataset.c}
+ else if(b.dataset.q){const c=course(cur);q[c.id]=+b.dataset.q;turn($('pr'),+b.dataset.q>qOf(c)?1:-1,()=>page(c))}
+ else if(b.dataset.l){location.hash='l-'+b.dataset.l}
+ else if(b.dataset.s){location.hash='s-'+b.dataset.s}
+ else if('gr' in b.dataset){GR=b.dataset.gr;try{localStorage.setItem('bk:gr',GR)}catch(e){}toc()}
+ else if('toc' in b.dataset){location.hash='toc'}
+});
+/* ===== EduLab-like: language, theme, panels ===== */
+const I18N={
+ ru:{brand:'Книга уроков',t_book:'Книга',t_cat:'Каталог',t_vid:'Видеоуроки',t_robo:'Робоинструкции',t_links:'Ссылки',year:'2026–2027 учебный год',
+  cov:'Информатика 5–11 · Цифровая грамотность 2–4 · Робототехника 1–7. Все темы по четвертям, каждый урок с тренажёром, заданиями и отчётом для учителя.',
+  open:'Открыть книгу',toc:'Оглавление',close:'Закрыть книгу',back:'← К урокам класса',
+  hint:'<b>Как дать урок ученикам.</b> Нажмите «▶ Начать урок» на интерактивной доске или отправьте классу ссылку на книгу. «👀 Как ученик» показывает урок глазами ученика. В конце урока ученик пишет имя и отправляет отчёт.',
+  g1:'Начальные классы',g2:'Средние классы',g3:'Старшие классы',all:'Все классы',of:'из',none:'Для этого класса уроков пока нет.',
+  p_inf:'Информатика',p_dig:'Цифровая грамотность',p_rob:'Робототехника',own:'По робототехнике КТП нет, темы года подобраны по программе. Их можно поменять.',fail:'Не получилось загрузить книгу. Обновите страницу.',
+  cat_h:'Каталог игр и сайтов',cat_s:'Проверенные образовательные сайты по темам и возрасту. Нажмите ☆, чтобы добавить в избранное.',search:'Поиск…',topic:'Все темы',age:'Любой возраст',sort_a:'По алфавиту',sort_p:'Популярные у меня',fav_only:'☆ Избранное',
+  openb:'Открыть',opened:'открыт',times:'раз',noitems:'Ничего не найдено.',
+  vid_h:'Видеоуроки',vid_s:'Поиск видео по курсам. Проверенные ролики добавьте в «Мои видео», они сохранятся на этом компьютере.',find:'Найти на YouTube',myv:'Мои видео',
+  robo_h:'Инструкции для роботов',robo_s:'Модели и проекты из уроков робототехники. Инструкции по сборке есть в приложениях LEGO Education, свои ссылки на PDF или видео добавьте ниже.',lesson:'Урок',myr:'Мои инструкции',
+  links_h:'Полезные ссылки',links_s:'Всё нужное для урока под рукой. Свои ссылки сохраняются на этом компьютере.',myl:'Мои ссылки',
+  add_t:'Название',add_u:'Ссылка (https://…)',add:'+ Добавить',del:'Удалить',bad:'Ссылка должна начинаться с https://',form:'Отчёты учеников (Google Форма)',
+  local:'Избранное, счётчики и ваши ссылки хранятся только в этом браузере.'},
+ kk:{brand:'Сабақтар кітабы',t_book:'Кітап',t_cat:'Каталог',t_vid:'Бейнесабақтар',t_robo:'Робот нұсқаулығы',t_links:'Сілтемелер',year:'2026–2027 оқу жылы',
+  cov:'Информатика 5–11 · Цифрлық сауаттылық 2–4 · Робототехника 1–7. Барлық тақырып тоқсан бойынша, әр сабақта тренажёр, тапсырмалар және мұғалімге есеп.',
+  open:'Кітапты ашу',toc:'Мазмұны',close:'Кітапты жабу',back:'← Сынып сабақтарына',
+  hint:'<b>Сабақты оқушыларға қалай беру.</b> Интерактивті тақтада «▶ Сабақты бастау» батырмасын басыңыз немесе сыныпқа кітап сілтемесін жіберіңіз. «👀 Оқушы ретінде» сабақты оқушы көзімен көрсетеді. Сабақ соңында оқушы атын жазып, есеп жібереді.',
+  g1:'Бастауыш сыныптар',g2:'Орта сыныптар',g3:'Жоғары сыныптар',all:'Барлық сынып',of:'/',none:'Бұл сыныпқа әзірге сабақ жоқ.',
+  p_inf:'Информатика',p_dig:'Цифрлық сауаттылық',p_rob:'Робототехника',own:'Робототехникаға ҚМЖ жоқ, жылдық тақырыптар бағдарлама бойынша таңдалды. Оларды өзгертуге болады.',fail:'Кітап жүктелмеді. Бетті жаңартыңыз.',
+  cat_h:'Ойындар мен сайттар каталогы',cat_s:'Тақырып пен жас бойынша тексерілген білім сайттары. Таңдаулыға қосу үшін ☆ басыңыз.',search:'Іздеу…',topic:'Барлық тақырып',age:'Кез келген жас',sort_a:'Әліпби бойынша',sort_p:'Мен жиі ашатындар',fav_only:'☆ Таңдаулы',
+  openb:'Ашу',opened:'ашылды',times:'рет',noitems:'Ештеңе табылмады.',
+  vid_h:'Бейнесабақтар',vid_s:'Курстар бойынша бейне іздеу. Тексерілген бейнелерді «Менің бейнелерім» бөліміне қосыңыз, олар осы компьютерде сақталады.',find:'YouTube-тан табу',myv:'Менің бейнелерім',
+  robo_h:'Роботтарға арналған нұсқаулық',robo_s:'Робототехника сабақтарындағы модельдер мен жобалар. Құрастыру нұсқаулығы LEGO Education қосымшаларында бар, өз PDF немесе бейне сілтемелеріңізді төменде қосыңыз.',lesson:'Сабақ',myr:'Менің нұсқаулықтарым',
+  links_h:'Пайдалы сілтемелер',links_s:'Сабаққа керектің бәрі бір жерде. Өз сілтемелеріңіз осы компьютерде сақталады.',myl:'Менің сілтемелерім',
+  add_t:'Атауы',add_u:'Сілтеме (https://…)',add:'+ Қосу',del:'Жою',bad:'Сілтеме https:// деп басталуы керек',form:'Оқушы есептері (Google Форма)',
+  local:'Таңдаулылар, санауыштар және сілтемелеріңіз тек осы браузерде сақталады.'}};
+let LG=(()=>{try{return localStorage.getItem('bk:lang')||'ru'}catch(e){return 'ru'}})();
+const tr=k=>(I18N[LG]&&I18N[LG][k])||I18N.ru[k]||k;
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function applyLang(){
+ document.documentElement.lang=LG;$('lgs').value=LG;
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=tr(e.dataset.i));
+ document.querySelectorAll('[data-ih]').forEach(e=>e.innerHTML=tr(e.dataset.ih));
+}
+const PANELS=['cat','vid','robo','links'];
+function tabs(h){const t=PANELS.includes(h)?h:'book';document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.tab===t?'page':'false'))}
+/* theme */
+function setTheme(t){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;try{t?localStorage.setItem('bk:theme',t):localStorage.removeItem('bk:theme')}catch(e){}}
+$('thb').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');setTheme(cur==='dark'?'light':'dark')};
+{let t=null;try{t=localStorage.getItem('bk:theme')}catch(e){}if(t)document.documentElement.dataset.theme=t}
+$('lgs').onchange=e=>{LG=e.target.value;try{localStorage.setItem('bk:lang',LG)}catch(e){}applyLang();show()};
+/* catalog: well-known educational sites */
+const TOP={prog:['Программирование','Бағдарламалау'],ai:['Искусственный интеллект','Жасанды интеллект'],d3:['3D и графика','3D және графика'],rob:['Робототехника и электроника','Робототехника және электроника'],alg:['Алгоритмы и логика','Алгоритмдер және логика'],kb:['Клавиатура и компьютер','Пернетақта және компьютер'],quiz:['Тесты и игры для класса','Сыныпқа арналған тест пен ойындар']};
+const AGE={a:['1–4 класс','1–4 сынып'],b:['5–7 класс','5–7 сынып'],c:['8–11 класс','8–11 сынып']};
+const CAT=[
+ ['scratch','🐱','Scratch','https://scratch.mit.edu','prog','ab','Блочное программирование: игры, мультфильмы и истории.','Блоктық бағдарламалау: ойындар, мультфильмдер, әңгімелер.'],
+ ['codeorg','🧩','Code.org','https://code.org','prog','abc','Курсы и «Час кода»: от лабиринтов до JavaScript.','Курстар мен «Код сағаты»: лабиринттен JavaScript-ке дейін.'],
+ ['blockly','🧱','Blockly Games','https://blockly.games','alg','ab','Головоломки: лабиринт, птица, черепаха. Переход от блоков к коду.','Жұмбақтар: лабиринт, құс, тасбақа. Блоктан кодқа өту.'],
+ ['codecombat','⚔️','CodeCombat','https://codecombat.com','prog','bc','Игра, где героем управляют кодом на Python.','Кейіпкерді Python кодымен басқаратын ойын.'],
+ ['pytutor','🐍','Python Tutor','https://pythontutor.com','prog','bc','Показывает шаг за шагом, как выполняется код Python.','Python коды қалай орындалатынын қадам-қадаммен көрсетеді.'],
+ ['colab','📓','Google Colab','https://colab.research.google.com','prog','c','Python в браузере без установки, удобно для 9–11 классов.','Браузердегі Python, орнатусыз; 9–11 сыныпқа ыңғайлы.'],
+ ['tm','🧠','Teachable Machine','https://teachablemachine.withgoogle.com','ai','bc','Обучи нейросеть узнавать картинки, звуки и позы.','Нейрожеліні сурет, дыбыс және қимылды тануға үйрет.'],
+ ['quickdraw','✏️','Quick, Draw!','https://quickdraw.withgoogle.com','ai','abc','Нейросеть угадывает, что ты рисуешь.','Нейрожелі не салып жатқаныңды табады.'],
+ ['ml4k','🧠','Machine Learning for Kids','https://machinelearningforkids.co.uk','ai','bc','Проекты с машинным обучением в Scratch.','Scratch-та машиналық оқыту жобалары.'],
+ ['tinkercad','🧊','Tinkercad','https://www.tinkercad.com','d3','bc','3D-моделирование и схемы Arduino в браузере.','Браузерде 3D-модельдеу және Arduino сызбалары.'],
+ ['piskel','🟦','Piskel','https://www.piskelapp.com','d3','ab','Редактор пиксель-арта и анимации.','Пиксель-арт және анимация редакторы.'],
+ ['drawio','🗺️','diagrams.net','https://app.diagrams.net','alg','bc','Блок-схемы, графы и интеллект-карты.','Блок-сызбалар, графтар және ой-карталар.'],
+ ['visualgo','📊','VisuAlgo','https://visualgo.net','alg','c','Анимации алгоритмов сортировки и графов.','Сұрыптау және граф алгоритмдерінің анимациясы.'],
+ ['graph','🕸️','Graph Online','https://graphonline.ru','alg','c','Построение графов и поиск кратчайшего пути.','Граф құру және ең қысқа жолды табу.'],
+ ['circuit','💡','CircuitVerse','https://circuitverse.org','alg','c','Симулятор логических схем: И, ИЛИ, НЕ.','Логикалық сызбалар симуляторы: ЖӘНЕ, НЕМЕСЕ, ЕМЕС.'],
+ ['csu','✂️','CS Unplugged','https://www.csunplugged.org','alg','ab','Информатика без компьютера: игры и карточки.','Компьютерсіз информатика: ойындар мен карточкалар.'],
+ ['makecode','📟','MakeCode micro:bit','https://makecode.microbit.org','rob','ab','Программирование micro:bit с симулятором.','Симуляторы бар micro:bit бағдарламалау.'],
+ ['wokwi','🔌','Wokwi','https://wokwi.com','rob','c','Симулятор Arduino: светодиоды, датчики, сервоприводы.','Arduino симуляторы: жарықдиодтар, датчиктер, серво.'],
+ ['vexvr','🚗','VEXcode VR','https://vr.vex.com','rob','bc','Виртуальный робот: программируй и проходи поля.','Виртуалды робот: бағдарламала да алаңдардан өт.'],
+ ['spike','🧱','LEGO Education SPIKE','https://spike.legoeducation.com','rob','abc','Веб-приложение SPIKE Prime и Essential.','SPIKE Prime және Essential веб-қосымшасы.'],
+ ['typing','⌨️','TypingClub','https://www.typingclub.com','kb','abc','Тренажёр слепой печати.','Соқыр теру тренажёры.'],
+ ['khan','🎓','Khan Academy','https://www.khanacademy.org','prog','bc','Уроки программирования и информатики.','Бағдарламалау және информатика сабақтары.'],
+ ['kahoot','🏁','Kahoot!','https://kahoot.com','quiz','abc','Викторины для всего класса на время.','Бүкіл сыныпқа уақытқа арналған викториналар.'],
+ ['wordwall','🎡','Wordwall','https://wordwall.net','quiz','abc','Колесо, пары, кроссворды для урока.','Сабаққа арналған дөңгелек, жұптар, сөзжұмбақ.'],
+ ['lapps','🧷','LearningApps','https://learningapps.org','quiz','abc','Интерактивные упражнения и конструктор заданий.','Интерактивті жаттығулар және тапсырма құрастырушы.']];
+const K2=(ru,kk)=>LG==='kk'?kk:ru;
+let CF={q:'',t:'',a:'',s:'a',f:false};
+function cardHTML(it){const [id,ic,nm,url,t,ag,dr,dk]=it,fav=LS.get('bk:fav',{}),op=LS.get('bk:opens',{});
+ return `<div class="cd"><span class="ic" aria-hidden="true">${ic}</span><h3>${esc(nm)}</h3><p>${esc(K2(dr,dk))}</p>
+ <div class="tg"><span>${esc(K2(...TOP[t]))}</span>${[...ag].map(a=>`<span>${esc(K2(...AGE[a]))}</span>`).join('')}</div>
+ <div class="rw"><a class="op" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-op="${id}">${tr('openb')}</a><button class="fav" data-fav="${id}" aria-pressed="${!!fav[id]}" aria-label="☆">${fav[id]?'★':'☆'}</button>${op[id]?`<small>👁 ${op[id]}</small>`:''}</div></div>`}
+function drawCat(){if(!$('cards'))return;const fav=LS.get('bk:fav',{}),op=LS.get('bk:opens',{}),q=CF.q.toLowerCase();
+ let L=CAT.filter(it=>(!CF.t||it[4]===CF.t)&&(!CF.a||it[5].includes(CF.a))&&(!CF.f||fav[it[0]])&&(!q||(it[2]+' '+it[6]+' '+it[7]).toLowerCase().includes(q)));
+ L.sort(CF.s==='p'?(x,y)=>(op[y[0]]||0)-(op[x[0]]||0)||x[2].localeCompare(y[2]):(x,y)=>x[2].localeCompare(y[2]));
+ $('cards').innerHTML=L.map(cardHTML).join('')||`<p>${tr('noitems')}</p>`}
+function myList(key,title){const L=LS.get(key,[]);
+ return `<div class="add"><h3>${title}</h3><form data-add="${key}"><input name="t" placeholder="${tr('add_t')}" required maxlength="80"><input name="u" type="url" placeholder="${tr('add_u')}" required maxlength="500"><button>${tr('add')}</button></form><p class="note" data-msg="${key}"></p>
+ <ul class="my">${L.map((x,i)=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.t)}</a><button data-del="${key}" data-k="${i}">${tr('del')}</button></li>`).join('')}</ul></div>`}
+function panel(h){const P=$('panel');
+ if(h==='cat'){
+  P.innerHTML=`<h2>🎮 ${tr('cat_h')}</h2><p class="sub">${tr('cat_s')}</p><div class="flt"><input id="cq" type="search" placeholder="${tr('search')}" value="${esc(CF.q)}"><select id="ct"><option value="">${tr('topic')}</option>${Object.entries(TOP).map(([k,v])=>`<option value="${k}" ${CF.t===k?'selected':''}>${esc(K2(...v))}</option>`).join('')}</select><select id="ca"><option value="">${tr('age')}</option>${Object.entries(AGE).map(([k,v])=>`<option value="${k}" ${CF.a===k?'selected':''}>${esc(K2(...v))}</option>`).join('')}</select><select id="cs"><option value="a">${tr('sort_a')}</option><option value="p" ${CF.s==='p'?'selected':''}>${tr('sort_p')}</option></select><button class="tbb" id="cf" aria-pressed="${CF.f}">${tr('fav_only')}</button></div><div class="cards" id="cards"></div><p class="note">${tr('local')}</p>`;
+  $('cq').oninput=e=>{CF.q=e.target.value;drawCat()};$('ct').onchange=e=>{CF.t=e.target.value;drawCat()};$('ca').onchange=e=>{CF.a=e.target.value;drawCat()};$('cs').onchange=e=>{CF.s=e.target.value;drawCat()};
+  $('cf').onclick=e=>{CF.f=!CF.f;e.currentTarget.setAttribute('aria-pressed',CF.f);drawCat()};drawCat();
+ }else if(h==='vid'){
+  const G=[['🐍','Python','Python для начинающих урок'],['🐱','Scratch','Scratch урок для детей'],['🧊','Tinkercad','Tinkercad урок 3D'],['🚗','VEXcode VR','VEXcode VR урок'],['🟨','LEGO SPIKE Prime','LEGO SPIKE Prime урок'],['🟩','LEGO SPIKE Essential','LEGO SPIKE Essential урок'],['🦖','LEGO WeDo 2.0','LEGO WeDo 2.0 урок'],['🔌','Arduino','Arduino для начинающих урок'],['🛠️',K2('ИИ для школьников','Оқушыларға арналған ЖИ'),'искусственный интеллект для школьников']];
+  P.innerHTML=`<h2>🎬 ${tr('vid_h')}</h2><p class="sub">${tr('vid_s')}</p><div class="cards">${G.map(([ic,n,q])=>`<div class="cd"><span class="ic" aria-hidden="true">${ic}</span><h3>${esc(n)}</h3><div class="rw"><a class="op" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">${tr('find')}</a></div></div>`).join('')}</div>${myList('bk:myv','🎬 '+tr('myv'))}`;
+ }else if(h==='robo'){
+  const R=[];C.filter(c=>c.part==='rob').forEach(c=>c.units.forEach(u=>{if(/«|Модель|Проект|Соревнование|Собираем|Робот-/.test(u.topic)&&u.ch)R.push([c,u])}));
+  P.innerHTML=`<h2>🛠️ ${tr('robo_h')}</h2><p class="sub">${tr('robo_s')}</p>
+  <div class="cards"><div class="cd"><span class="ic">🧱</span><h3>LEGO Education</h3><p>${esc(K2('Официальные инструкции по сборке, модели WeDo 2.0 и SPIKE.','Ресми құрастыру нұсқаулықтары, WeDo 2.0 және SPIKE модельдері.'))}</p><div class="rw"><a class="op" href="https://education.lego.com" target="_blank" rel="noopener noreferrer">${tr('openb')}</a></div></div>
+  <div class="cd"><span class="ic">💻</span><h3>SPIKE App</h3><p>${esc(K2('Программирование SPIKE Prime и Essential в браузере.','Браузерде SPIKE Prime және Essential бағдарламалау.'))}</p><div class="rw"><a class="op" href="https://spike.legoeducation.com" target="_blank" rel="noopener noreferrer">${tr('openb')}</a></div></div>
+  ${R.map(([c,u])=>`<div class="cd"><span class="ic" aria-hidden="true">⚙️</span><h3>${esc(u.topic)}</h3><p>${esc(c.subj+', '+c.grade)} · №${u.from}</p><div class="rw"><button class="go" data-l="${esc(u.ch)}" style="background:var(--y);color:#0b1e3f">▶ ${tr('lesson')}</button></div></div>`).join('')}</div>${myList('bk:myr','📎 '+tr('myr'))}`;
+ }else{
+  const F=window.BOOK_CFG&&window.BOOK_CFG.form;
+  const B=[['📝',tr('form'),F&&/^https:\/\/docs\.google\.com\/forms\//.test(F.url)?F.url:null],['📁','Google Drive','https://drive.google.com'],['🧾','Google Forms','https://docs.google.com/forms'],['🏫','Google Classroom','https://classroom.google.com'],['🐱','Scratch','https://scratch.mit.edu'],['🧊','Tinkercad','https://www.tinkercad.com']].filter(x=>x[2]);
+  P.innerHTML=`<h2>🔗 ${tr('links_h')}</h2><p class="sub">${tr('links_s')}</p><div class="cards">${B.map(([ic,n,u])=>`<div class="cd"><span class="ic" aria-hidden="true">${ic}</span><h3>${esc(n)}</h3><div class="rw"><a class="op" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${tr('openb')}</a></div></div>`).join('')}</div>${myList('bk:myl','🔗 '+tr('myl'))}`;
+ }
+}
+document.addEventListener('click',e=>{
+ const o=e.target.closest('[data-op]');if(o){const op=LS.get('bk:opens',{});op[o.dataset.op]=(op[o.dataset.op]||0)+1;LS.set('bk:opens',op);setTimeout(drawCat,50);return}
+ const f=e.target.closest('[data-fav]');if(f){const fav=LS.get('bk:fav',{});fav[f.dataset.fav]=!fav[f.dataset.fav];if(!fav[f.dataset.fav])delete fav[f.dataset.fav];LS.set('bk:fav',fav);drawCat();return}
+ const d=e.target.closest('[data-del]');if(d){const L=LS.get(d.dataset.del,[]);L.splice(+d.dataset.k,1);LS.set(d.dataset.del,L);panel(location.hash.slice(1));}
+});
+document.addEventListener('submit',e=>{const fm=e.target.closest('[data-add]');if(!fm)return;e.preventDefault();
+ const t=fm.elements.t.value.trim(),u=fm.elements.u.value.trim(),k=fm.dataset.add;
+ if(!/^https:\/\/[^\s]+$/.test(u)){document.querySelector(`[data-msg="${k}"]`).textContent=tr('bad');return}
+ const L=LS.get(k,[]);L.push({t,u});LS.set(k,L);panel(location.hash.slice(1));});
+applyLang();
+
+addEventListener('hashchange',show);
+fetch('courses.json').then(r=>r.json()).then(d=>{C=d;if(!cur)cur=C[0].id;show()}).catch(()=>{$('msg').textContent=tr('fail')});
+}
+</script>
+</body>
+</html>

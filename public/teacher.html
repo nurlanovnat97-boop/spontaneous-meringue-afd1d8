@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Урок</title><link rel="stylesheet" href="site.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head><body>
+<header class="top"><b id="sn">Интерактивные уроки</b><span class="pill" id="who"></span><span class="sp"></span>
+ <a href="admin.html" id="adm" class="hide">Учителя</a><a href="book.html" target="_blank">Книга уроков</a><button class="ghost" id="pwb">Сменить пароль</button><button class="ghost" id="out">Выйти</button></header>
+<main class="wrap">
+ <div class="card hide" id="blocked"><h1>Доступ закрыт</h1><p>Обратись к администратору.</p></div>
+ <div id="app" class="hide">
+ <div class="card" id="startCard"><h1>Начать урок с классом</h1>
+  <div class="row"><div><label>Предмет и класс</label><select id="cs"></select></div>
+   <div><label>Класс (группа)</label><select id="gr"></select></div></div>
+  <label>Урок</label><select id="ls"></select>
+  <div class="row" style="margin-top:14px"><div style="flex:0"><button id="go">▶ Начать урок</button></div>
+   <div style="flex:0"><a id="pv" target="_blank"><button class="gray" type="button">Посмотреть урок</button></a></div></div>
+  <div class="msg" id="sm"></div></div>
+ <div class="card hide" id="live">
+  <div class="row" style="align-items:center"><div><p class="mut" style="margin:0">Код урока для учеников</p><div class="code" id="code"></div>
+   <p class="big" style="margin:8px 0 0">Ученики открывают <b id="jl"></b> и вводят код.</p><p class="mut" id="lt"></p></div>
+   <div style="flex:0" id="qr"></div></div>
+  <div class="row" style="margin-top:10px"><div style="flex:0"><button class="gray" id="cp">Скопировать ссылку</button></div>
+   <div style="flex:0"><button class="red" id="end">Закончить урок</button></div><div style="flex:0"><button class="gray" id="back">Новый урок</button></div></div>
+  <h2 style="margin-top:20px">Рейтинг класса <span class="pill" id="n">0</span> <span class="pill" id="hn"></span></h2>
+  <table><thead><tr><th>#</th><th>Ученик</th><th>Этап</th><th>Миссии</th><th>Задания</th><th>Тест</th><th>Монеты</th><th></th></tr></thead><tbody id="rt"></tbody></table></div>
+ <div class="card"><h2>Мои уроки</h2><table><thead><tr><th>Дата</th><th>Урок</th><th>Класс</th><th>Код</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
+ </div>
+</main>
+<script type="module">
+import {ready,notReady,auth,db,checkAdmin,onAuthStateChanged,signOut,updatePassword,doc,getDoc,setDoc,updateDoc,collection,query,where,onSnapshot,serverTimestamp,$,esc,errRu,SCHOOL_NAME} from "./fb.js";
+const STAGES=["Начало","Привет","Разминка","Теория","Миссии","Физминутка","Группа","Тест","Рефлексия","Дом. задание"];
+let C=[],me=null,prof=null,unsub=null,curCode=null;
+const joinUrl=c=>new URL("join.html?c="+c,location.href).href;
+function code6(){const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="";const r=crypto.getRandomValues(new Uint32Array(6));for(const x of r)s+=a[x%a.length];return s}
+function fillCourses(){$("cs").innerHTML=C.map((c,i)=>`<option value="${i}">${esc(c.subj)}</option>`).join("");fillLessons()}
+function fillLessons(){const c=C[+$("cs").value];$("gr").innerHTML=c.groups.map(g=>`<option>${esc(g)}</option>`).join("");
+ $("ls").innerHTML=c.units.map(u=>`<option value="${esc(u.ch)}">№${u.from}${u.to>u.from?"–"+u.to:""} · ${u.q} четв. · ${esc(u.topic)}${u.sor?" · "+esc(u.sor):""}</option>`).join("");pv()}
+function pv(){$("pv").href="book.html#l-"+$("ls").value}
+async function start(){const c=C[+$("cs").value],u=c.units.find(x=>x.ch===$("ls").value);$("go").disabled=true;$("sm").className="msg";$("sm").textContent="Создаю урок…";
+ for(let t=0;t<5;t++){const k=code6();const ref=doc(db,"sessions",k);
+  try{const ex=await getDoc(ref);if(ex.exists())continue;
+   await setDoc(ref,{teacher:me.uid,teacherName:prof.name||me.email,lesson:u.ch,title:u.topic,course:c.id,subj:c.subj,group:$("gr").value,open:true,created:serverTimestamp()});
+   $("sm").textContent="";$("go").disabled=false;openLive(k);return}catch(e){$("sm").className="msg bad";$("sm").textContent=errRu(e);$("go").disabled=false;return}}
+ $("go").disabled=false}
+function openLive(k){curCode=k;$("live").classList.remove("hide");$("startCard").classList.add("hide");$("code").textContent=k;
+ const url=joinUrl(k);$("jl").textContent=new URL("join.html",location.href).host+"/join.html";$("qr").innerHTML="";
+ try{new QRCode($("qr"),{text:url,width:170,height:170})}catch(e){}
+ getDoc(doc(db,"sessions",k)).then(s=>{const d=s.data()||{};$("lt").textContent=(d.subj||"")+" · "+(d.group||"")+" · "+(d.title||"");$("end").disabled=!d.open;$("end").textContent=d.open?"Закончить урок":"Урок закончен"});
+ if(unsub)unsub();
+ unsub=onSnapshot(collection(db,"sessions",k,"students"),snap=>{
+  const r=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.coins||0)-(a.coins||0)||(a.name||"").localeCompare(b.name||""));
+  $("n").textContent=r.length+" уч.";const h=r.filter(x=>x.help).length;$("hn").textContent=h?"✋ "+h+" просят помощи":"";
+  $("rt").innerHTML=r.map((s,i)=>`<tr class="${s.help?"help":""}"><td>${i<3?["🥇","🥈","🥉"][i]:i+1}</td><td>${s.pet?`<span class="petc" title="${esc(s.petName||"")}">${esc(s.pet)}</span>`:""}<b>${esc(s.name)}</b>${s.petName?`<br><small class="mut">${esc(s.petName)} · ур. ${+s.plv||1}</small>`:""}</td><td>${esc(STAGES[s.stage]||"—")}</td>
+   <td><div class="bar"><i style="width:${s.of?Math.round(100*(s.levels||0)/s.of):0}%"></i></div>${s.levels||0}/${s.of||"?"} · ⭐${s.stars||0}</td>
+   <td>${s.tasks||0}</td><td>${s.quiz==null?"—":s.quiz+"/"+(s.qof||"?")}</td><td><b>${s.coins||0}</b> 🪙</td><td>${s.help?'<span class="hand">✋</span>':""}${s.nb?` <button class="gray sm" data-nb="${esc(s.id)}">📓 Тетрадь</button>`:""}</td></tr>`).join("")||'<tr><td colspan="8" class="mut">Ждём учеников…</td></tr>';
+   const byId={};r.forEach(x=>byId[x.id]=x);
+  $("rt").querySelectorAll("[data-nb]").forEach(b=>b.onclick=()=>showNb(byId[b.dataset.nb]));
+ },e=>{$("rt").innerHTML='<tr><td colspan="8" class="msg bad">'+esc(errRu(e))+'</td></tr>'});}
+function showNb(s){if(!s||!s.nb)return;const o=document.createElement("div");o.className="ovl";
+ const t=s.nb.t&&s.nb.t.seconds?new Date(s.nb.t.seconds*1000).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}):"";
+ o.innerHTML=`<div class="card nbv"><div class="row" style="align-items:center"><h2 style="margin:0">📓 ${esc(s.name)} · стр. ${+s.nb.pg||1} ${t?"· "+t:""}</h2><div style="flex:0"><button class="gray" data-x>Закрыть</button></div></div>
+  ${s.nb.txt?`<pre class="nbtxt">${esc(s.nb.txt)}</pre>`:""}<img alt="Страница тетради" src="${/^data:image\/(jpeg|png);base64,/.test(s.nb.img||"")?s.nb.img:""}"></div>`;
+ document.body.appendChild(o);o.onclick=e=>{if(e.target===o||e.target.closest("[data-x]"))o.remove()};}
+function history(){onSnapshot(query(collection(db,"sessions"),where("teacher","==",me.uid)),snap=>{
+ const r=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((b.created&&b.created.seconds)||9e9)-((a.created&&a.created.seconds)||9e9)).slice(0,30);
+ $("hist").innerHTML=r.map(s=>`<tr><td>${s.created?new Date(s.created.seconds*1000).toLocaleString("ru-RU",{dateStyle:"short",timeStyle:"short"}):""}</td><td>${esc(s.subj)} · ${esc(s.title)}</td><td>${esc(s.group)}</td><td><b>${s.id}</b> ${s.open?'<span class="pill ok">идёт</span>':""}</td><td><button class="gray" data-k="${s.id}">Открыть</button></td></tr>`).join("")||'<tr><td colspan="5" class="mut">Пока нет.</td></tr>';
+ $("hist").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{openLive(b.dataset.k);scrollTo(0,0)});})}
+if(!ready){notReady();} else {
+ $("sn").textContent=SCHOOL_NAME;$("out").onclick=()=>signOut(auth).then(()=>location.href="index.html");
+ onAuthStateChanged(auth,async u=>{
+  if(!u||u.isAnonymous){location.href="index.html";return}me=u;
+  if(await checkAdmin(u)){prof={name:"Администратор",active:true};$("adm").classList.remove("hide");}
+  else{const s=await getDoc(doc(db,"users",u.uid)).catch(()=>null);prof=s&&s.exists()?s.data():null;}
+  if(!prof||!prof.active){$("blocked").classList.remove("hide");return}
+  $("who").textContent=prof.name||u.email;$("app").classList.remove("hide");
+  C=await fetch("courses.json").then(r=>r.json());fillCourses();history();
+  const k=new URLSearchParams(location.search).get("live");if(k)openLive(k);
+ });
+ $("pwb").onclick=async()=>{const p=prompt("Новый пароль (от 6 символов):");if(!p)return;
+  try{await updatePassword(auth.currentUser,p);alert("Пароль изменён.");}catch(e){alert(errRu(e));}};
+ $("cs").onchange=fillLessons;$("ls").onchange=pv;$("go").onclick=start;
+ $("cp").onclick=()=>{navigator.clipboard.writeText(joinUrl(curCode)).then(()=>{$("cp").textContent="Скопировано ✓"})};
+ $("end").onclick=async()=>{if(!confirm("Закончить урок? Новые ученики не смогут войти."))return;await updateDoc(doc(db,"sessions",curCode),{open:false}).catch(e=>alert(errRu(e)));$("end").disabled=true;$("end").textContent="Урок закончен"};
+ $("back").onclick=()=>{if(unsub)unsub();unsub=null;$("live").classList.add("hide");$("startCard").classList.remove("hide")};
+}
+</script></body></html>

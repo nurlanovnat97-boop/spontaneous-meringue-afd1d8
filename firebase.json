@@ -1,0 +1,10 @@
+{
+  "hosting": {
+    "public": "public",
+    "ignore": ["firebase.json", "**/.*"],
+    "headers": [
+      { "source": "b/**", "headers": [{ "key": "Cache-Control", "value": "max-age=3600" }] }
+    ]
+  },
+  "firestore": { "rules": "firestore.rules" }
+}

@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Администратор</title><link rel="stylesheet" href="site.css"></head><body>
+<header class="top"><b id="sn">Интерактивные уроки</b><span class="pill">Администратор</span><span class="sp"></span>
+ <a href="teacher.html">Провести урок</a><a href="book.html" target="_blank">Книга уроков</a><button class="ghost" id="out">Выйти</button></header>
+<main class="wrap">
+ <div class="card"><h1>Новый учитель</h1>
+  <p class="mut">Учитель входит по логину и паролю, почта не нужна. Логин: латинские буквы и цифры, например <b>aigul.s</b>. Передай логин и пароль учителю лично. Пароль учитель может сменить сам на своей странице. Если учитель забыл пароль, закрой ему доступ и создай новый логин.</p>
+  <form id="nf" class="row">
+   <div><label>Имя и фамилия</label><input id="nn" required></div>
+   <div><label>Логин</label><input id="ne" required autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,29}" title="3–30 латинских букв или цифр, можно точку, дефис и _"></div>
+   <div><label>Пароль (от 6 символов)</label><input id="np" required minlength="6"></div>
+   <div><label>Школа</label><input id="ns"></div>
+   <div style="flex:0"><button>Добавить</button></div></form>
+  <div class="row" style="margin-top:6px"><div style="flex:0"><button class="gray" id="gen" type="button">Придумать пароль</button></div></div>
+  <div class="msg" id="nm"></div></div>
+ <div class="card"><h2>Учителя <span class="pill" id="cnt">0</span></h2>
+  <table><thead><tr><th>Учитель</th><th>Логин</th><th>Школа</th><th>Доступ</th><th>Уроков проведено</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+</main>
+<script type="module">
+import {ready,notReady,auth,db,checkAdmin,onAuthStateChanged,signOut,createTeacherAccount,toEmail,toLogin,doc,setDoc,updateDoc,collection,query,where,onSnapshot,getDocs,serverTimestamp,$,esc,errRu,SCHOOL_NAME} from "./fb.js";
+if(!ready){notReady();} else {
+ $("sn").textContent=SCHOOL_NAME;
+ $("out").onclick=()=>signOut(auth).then(()=>location.href="index.html");
+ $("gen").onclick=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789";let s="";for(let i=0;i<8;i++)s+=a[Math.floor(Math.random()*a.length)];$("np").value=s;};
+ onAuthStateChanged(auth,async u=>{
+  if(!u||u.isAnonymous){location.href="index.html";return}
+  if(!(await checkAdmin(u))){location.href="teacher.html";return}
+  setDoc(doc(db,"users",u.uid),{email:u.email,name:"Администратор",role:"admin",active:true},{merge:true}).catch(()=>{});
+  onSnapshot(query(collection(db,"users"),where("role","==","teacher")),async snap=>{
+   const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+   $("cnt").textContent=rows.length;
+   const counts={};try{const ss=await getDocs(collection(db,"sessions"));ss.forEach(s=>{const t=s.data().teacher;counts[t]=(counts[t]||0)+1});}catch(e){}
+   $("tb").innerHTML=rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.login||toLogin(r.email))}</td><td>${esc(r.school||"")}</td>
+    <td>${r.active?'<span class="pill ok">есть</span>':'<span class="pill off">закрыт</span>'}</td><td>${counts[r.id]||0}</td>
+    <td><button class="${r.active?'red':'green'}" data-id="${r.id}" data-a="${r.active?0:1}">${r.active?'Закрыть доступ':'Открыть доступ'}</button></td></tr>`).join("")||'<tr><td colspan="6" class="mut">Пока нет учителей.</td></tr>';
+   $("tb").querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>updateDoc(doc(db,"users",b.dataset.id),{active:b.dataset.a==="1"}).catch(e=>alert(errRu(e))));
+  },e=>{$("nm").className="msg bad";$("nm").textContent=errRu(e);});
+ });
+ $("nf").onsubmit=async e=>{e.preventDefault();const m=$("nm");m.className="msg";m.textContent="Создаю…";
+  const login=$("ne").value.trim().toLowerCase();
+  try{if(login.includes("@"))throw Object.assign(new Error(),{code:"auth/invalid-email"});const email=toEmail(login);const uid=await createTeacherAccount(email,$("np").value);
+   await setDoc(doc(db,"users",uid),{name:$("nn").value.trim(),login,email,school:$("ns").value.trim(),role:"teacher",active:true,created:serverTimestamp()});
+   m.className="msg ok";m.textContent="Готово. Учитель "+$("nn").value.trim()+" входит с логином "+login+" и этим паролем.";$("nf").reset();
+  }catch(er){m.className="msg bad";m.textContent=errRu(er);}};
+}
+</script></body></html>
