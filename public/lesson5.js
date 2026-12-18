@@ -141,6 +141,7 @@ const STAGES = [
   {id: "play", ic: "🧑‍💻", n: K("Жеке жұмыс", "Индивидуальная работа"), c: "#d63b77"},
   {id: "move", ic: "💃", n: K("Сергіту сәті", "Физминутка"), c: "#7c4dff"},
   {id: "group", ic: "👥", n: K("Топтық жұмыс", "Групповая работа"), c: "#0b7285"},
+  {id: "nb", ic: "✏️", n: K("Дәптермен жұмыс", "Работа в тетради"), c: "#c2410c"},
   {id: "check", ic: "🏆", n: K("Бекіту", "Закрепление"), c: "#e0a800"},
   {id: "reflect", ic: "🚦", n: K("Рефлексия", "Рефлексия"), c: "#2b9a3e"},
   {id: "home", ic: "🏠", n: K("Үйге / Дереккөздер", "Дома / Источники"), c: "#1d4bb0"},
@@ -148,31 +149,41 @@ const STAGES = [
 const TEACH = {
   title: [K("Ұйымдастыру кезеңі", "Организационный момент"), 0, K("Сабақты интерактивті тақтаға шығарыңыз. Кезеңдер жоғарғы жолақта. 👩‍🏫 батырмасы осы мұғалім жазбаларын ашады және барлық деңгейлерді ашық етеді.", "Выведите урок на интерактивную доску. Этапы урока на дорожке сверху. Кнопка 👩‍🏫 показывает эти заметки и открывает все уровни.")],
   hello: [K("Сәлемдесу және топқа бөлу", "Приветствие и деление на группы"), 2, K("1) Сынып бірге «Қуат бер!» деп айтады, оқушы батырманы 3 рет басып, Шапшаңды оятады. 2) «Сәлемдесу алгоритмі»: 4 қадамды көршісімен орындайды. 3) Әр оқушы «🎲 Топқа бөлу» батырмасын басады; сынып 4 топқа тең бөлінеді.", "1) Класс хором говорит «Заряжай!», ученик нажимает кнопку 3 раза и будит Шапшана. 2) «Алгоритм приветствия»: 4 шага с соседом. 3) Каждый ученик нажимает «🎲 Разделиться на группы»; класс делится поровну на 4 группы.")],
-  warm: [K("Ой қозғау", "Разминка ума"), 4, K("1-тапсырманы тақтада бір оқушы орындайды, қалғандары қол белгісімен бағалайды. Сұрақ: «Қадамдардың ретін ауыстырсақ не болады?» 2-тапсырмада карточкаларды себеттерге бірге сұрыптаңыз.", "Первое задание выполняет у доски один ученик, остальные оценивают жестом. Вопрос: «Что будет, если поменять шаги местами?» Во втором задании разложите карточки по корзинам вместе.")],
+  warm: [K("Ой қозғау", "Разминка ума"), 3, K("1-тапсырманы тақтада бір оқушы орындайды, қалғандары қол белгісімен бағалайды. Сұрақ: «Қадамдардың ретін ауыстырсақ не болады?» 2-тапсырмада карточкаларды себеттерге бірге сұрыптаңыз.", "Первое задание выполняет у доски один ученик, остальные оценивают жестом. Вопрос: «Что будет, если поменять шаги местами?» Во втором задании разложите карточки по корзинам вместе.")],
   learn: [K("Жаңа білім", "Новый материал"), 7, K("Карточкаларды бірге оқыңыз. Көк сөздерді басса, анықтама ашылады. Мысалды талқылаңыз: қате неден болды, қалай түзетілді?", "Читайте карточки вместе. Синие слова открывают определения. Обсудите пример: в чём была ошибка и как её исправили?")],
-  play: [K("Жеке жұмыс (әр оқушы өз компьютерінде)", "Индивидуальная работа (каждый за своим компьютером)"), 9, K("Әр оқушы 8 деңгейді өз қарқынымен өтеді: бәрі 1–4, жылдам оқушылар 5–8. Бағалау: ★ жүйесі (қатесіз шешсе 3 жұлдыз). Мұғалім режимінде барлық деңгейлер ашық.", "Каждый проходит 8 уровней в своём темпе: все 1–4, быстрые 5–8. Оценивание: ★ (без ошибок 3 звезды). В режиме учителя открыты все уровни.")],
+  play: [K("Жеке жұмыс (әр оқушы өз компьютерінде)", "Индивидуальная работа (каждый за своим компьютером)"), 7, K("Әр оқушы 8 деңгейді өз қарқынымен өтеді: бәрі 1–4, жылдам оқушылар 5–8. Бағалау: ★ жүйесі (қатесіз шешсе 3 жұлдыз). Мұғалім режимінде барлық деңгейлер ашық.", "Каждый проходит 8 уровней в своём темпе: все 1–4, быстрые 5–8. Оценивание: ★ (без ошибок 3 звезды). В режиме учителя открыты все уровни.")],
   move: [K("Сергіту сәті", "Физминутка"), 2, K("Барлығы орнынан тұрады. «Би-алгоритмін» бірге орындаймыз. Циклдер қызғылт түспен белгіленген.", "Все встают. Вместе выполняем алгоритм «Танец-разминка». Циклы выделены розовым.")],
-  group: [K("Топтық жұмыс", "Групповая работа"), 7, K("4 топ (сәлемдесуде бөлінген). Рөлдер: Капитан, Орындаушы, Тексеруші, Спикер. Әр топ өз 3 тапсырмасын шешеді, Спикер шешімді сыныпқа түсіндіреді. Соңында «Топтық бағалау» белгіленеді.", "4 группы (поделены на приветствии). Роли: Капитан, Исполнитель, Проверяющий, Спикер. Каждая группа решает свои 3 задания, Спикер объясняет решение классу. В конце отметьте «Оценку группы».")],
-  check: [K("Бекіту. Командалық сайыс", "Закрепление. Командная игра"), 4, K("Сыныпты «Көк» және «Қызыл» командаға бөліңіз (немесе жеке режим). Кезекпен жауап береді; бірінші реттен дұрыс жауапқа 1 ұпай.", "Разделите класс на «Синих» и «Красных» (или индивидуальный режим). Отвечают по очереди; за верный ответ с первой попытки 1 балл.")],
+  group: [K("Топтық жұмыс", "Групповая работа"), 6, K("4 топ (сәлемдесуде бөлінген). Рөлдер: Капитан, Орындаушы, Тексеруші, Спикер. Әр топ өз 3 тапсырмасын шешеді, Спикер шешімді сыныпқа түсіндіреді. Соңында «Топтық бағалау» белгіленеді.", "4 группы (поделены на приветствии). Роли: Капитан, Исполнитель, Проверяющий, Спикер. Каждая группа решает свои 3 задания, Спикер объясняет решение классу. В конце отметьте «Оценку группы».")],
+  nb: [K("Дәптермен жұмыс", "Работа в тетради"), 5, K("Әр оқушы дәптердегі 5–6 тапсырманы орындайды: терминдер, кесте, жазбаша жауап, сурет. «Дәптерді тексеру» батырмасы жауапты тексереді, қате тапсырма қызыл жиекпен белгіленеді. Сайтта «Мұғалімге жіберу» дәптердің суретін сізге жібереді. Үлгі жауаптар тек мұғалім режимінде көрінеді.", "Каждый ученик выполняет 5–6 заданий в тетради: термины, таблица, письменный ответ, рисунок. Кнопка «Проверить тетрадь» проверяет ответы, ошибки выделяются красной рамкой. На сайте «Отправить учителю» присылает вам снимок тетради. Образцы ответов видны только в режиме учителя.")],
+  check: [K("Бекіту. Командалық сайыс", "Закрепление. Командная игра"), 3, K("Сыныпты «Көк» және «Қызыл» командаға бөліңіз (немесе жеке режим). Кезекпен жауап береді; бірінші реттен дұрыс жауапқа 1 ұпай.", "Разделите класс на «Синих» и «Красных» (или индивидуальный режим). Отвечают по очереди; за верный ответ с первой попытки 1 балл.")],
   reflect: [K("Рефлексия. Бағалау", "Рефлексия. Оценивание"), 3, K("«Бағдаршам» әдісі. Сөйлемді аяқтау. Оқушы атын жазып, сертификатты суретке түсіреді және есепті мұғалімге жібереді.", "Метод «Светофор». Закончить предложение. Ученик вписывает имя, фотографирует сертификат и отправляет отчёт учителю.")],
   home: [K("Үй тапсырмасы", "Домашнее задание"), 2, K("Деңгейлік тапсырма: A — негізгі, B — шығармашылық.", "Задание по уровням: A — базовое, B — творческое.")],
 };
+/* практикум: повторный урок темы — больше практики */
+const PRAC = D.prac || null;
+if (PRAC) {
+  STAGES.splice(STAGES.findIndex(x => x.id === "learn") + 1, 0, {id: "prac", ic: "🛠️", n: K("Практикалық жұмыс", "Практическая работа"), c: "#e8590c"});
+  STAGES.find(x => x.id === "learn").n = K("Еске түсіру", "Вспомним");
+  TEACH.learn = [K("Еске түсіру", "Повторение"), 3, K("Өткен сабақтың негізгі ұғымдарын слайдтармен тез қайталаңыз. Бүгін басты уақыт — практикаға.", "Быстро повторите по слайдам главное с прошлого урока. Сегодня основное время — практика.")];
+  TEACH.prac = [K("Практикалық жұмыс (жұппен, компьютерде)", "Практическая работа (в парах, за компьютером)"), 8, K("Оқушылар қадамдарды орындап, нәтижесін жазады. Соңында өзін критерийлер бойынша тексеріп, «Жұмысты тапсыру» батырмасын басады. Не тексеру керек: ", "Ученики выполняют шаги и записывают результат. В конце проверяют себя по критериям и нажимают «Сдать работу». Что проверить: ") + PRAC.crit.map(esc).join("; ") + "."];
+  TEACH.play[1] = 5; TEACH.group[1] = 4;
+}
 let CUR = 0;
 const RENDER = {}, BIND = {};
 const teachBox = id => { const t = TEACH[id]; return `<div class="teach"><b class="h">👩‍🏫 ${U.teacher} · ${t[0]}${t[1] ? " · ⏱ " + t[1] + " " + U.min : ""}</b>${t[2]}</div>`; };
 const navBtns = () => `<div class="nav">${CUR > 0 ? `<button class="btn w" data-go="${CUR - 1}">${U.prev}</button>` : "<span></span>"}${CUR < STAGES.length - 1 ? `<button class="btn o" data-go="${CUR + 1}">${U.next}</button>` : ""}</div>`;
 function markDone(id){ if (!st.done[id]) { st.done[id] = 1; save(); renderRail(); updBat(); } }
 function updBat(){
-  const ids = ["hello", "warm", "learn", "play", "move", "group", "check", "reflect"];
+  const ids = ["hello", "warm", "learn", "play", "move", "group", "nb", "check", "reflect"].concat(PRAC ? ["prac"] : []);
   const p = Math.round(ids.filter(i => st.done[i]).length / ids.length * 70 + Object.keys(st.stars).length / D.missions.length * 30);
   $("#batFill").style.width = p + "%"; $("#batPct").textContent = p + "%";
 }
 /* ---------- монеты, цели ---------- */
 const sumStars = () => Object.values(st.stars).reduce((a, b) => a + b, 0);
-const coins = () => sumStars() * 10 + Object.keys(st.tdone).length * 5 + (st.quiz || 0) * 5 + Object.keys(st.bonus).length * 20 + (st.sortOk ? 10 : 0) + Object.keys(st.done).length * 2;
+const coins = () => sumStars() * 10 + Object.keys(st.tdone).length * 5 + (st.quiz || 0) * 5 + Object.keys(st.bonus).length * 20 + (st.sortOk ? 10 : 0) + (st.pracOk ? 20 : 0) + Object.keys(st.done).length * 2;
 const petPoints = () => sumStars() + Object.keys(st.tdone).length + (st.quiz || 0) + Object.keys(st.bonus).length * 2 + (st.sortOk ? 1 : 0) + Object.keys(st.done).length;
 function feedPet(){ const P = petPoints(), was = +st.petP || 0; if (P > was) { const s0 = petStage(); st.petP = P; pet.xp += P - was; savePet(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} if (lastCoins != null) petGrow(P - was, petStage() > s0); refreshPets(); } }
-const progress = () => ({pet: petEmoji(), petName: pet.kind ? petName() : "", plv: petLevel(), id: D.id, name: st.name || "", cls: st.cls || "", coins: coins(), stars: sumStars(), levels: Object.keys(st.stars).length, of: D.missions.length, tasks: Object.keys(st.tdone).length, quiz: st.quiz == null ? null : st.quiz, qof: D.quiz.length, bonus: Object.keys(st.bonus).length, stage: CUR, help: !!st.help});
+const progress = () => ({pet: petEmoji(), petName: pet.kind ? petName() : "", plv: petLevel(), id: D.id, name: st.name || "", cls: st.cls || "", coins: coins(), stars: sumStars(), levels: Object.keys(st.stars).length, of: D.missions.length, tasks: Object.keys(st.tdone).length, quiz: st.quiz == null ? null : st.quiz, qof: D.quiz.length, bonus: Object.keys(st.bonus).length, stage: CUR, sn: String(STAGES[CUR].n), help: !!st.help});
 let lastCoins = null;
 function liveHook(){ try { if (window.parent !== window && typeof window.parent.l5Progress === "function") return window.parent.l5Progress; } catch (e) {} return null; }
 function updCoins(){
@@ -389,35 +400,68 @@ const TOPIC = (() => {
   const t = by(D.title) || by(String(D.note || "").replace(/^[^«]*/, "")) || by(D.simtitle) || by(D.lead) || TOPICS.find(x => x[0] === {inf: "code", dig: "hw", rob: "drive"}[D.part]);
   return {id: t[0], sky: t[2], a: t[3], b: t[4], ic: t[5]};
 })();
+/* своё оформление для каждого урока: палитра, узор, макет, карточки, шрифт */
+const PALS = [
+  ["#dff1ff", "#f3faff", "#1f6feb", "#ff7a1a"], ["#ddf8ee", "#f2fcf8", "#0c9a77", "#e64980"], ["#ece5ff", "#f8f5ff", "#7c4dff", "#1098ad"],
+  ["#ffe6d6", "#fff6f0", "#e8590c", "#2f6be8"], ["#fff3c4", "#fffbea", "#c98a00", "#7c4dff"], ["#ffe1ec", "#fff4f8", "#d63b77", "#0c9a77"],
+  ["#d6f4f6", "#f0fbfc", "#0b7285", "#f59f00"], ["#e9f8d4", "#f7fdf0", "#4c8a12", "#d6336c"], ["#ffe3e0", "#fff5f4", "#d9480f", "#1971c2"],
+  ["#e3e8ff", "#f4f6ff", "#3b5bdb", "#f76707"], ["#e7f0ff", "#f6f0ff", "#5f3dc4", "#0ca678"], ["#f3ece1", "#fbf8f3", "#343a63", "#e8590c"],
+];
+const LOOK = (() => {
+  const n = parseInt((String(D.nr).match(/\d+/) || ["1"])[0], 10) || 1;
+  const h = [...String(D.id).replace(/-\d+$/, "")].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const ti = Math.max(0, TOPICS.findIndex(x => x[0] === TOPIC.id));
+  return {n, pal: (n * 5 + ti + h) % PALS.length, pat: (n * 3 + h) % 8, lay: (n + h) % 4, card: (n * 2 + h) % 5, font: (n * 3 + 1 + h) % 5, band: (n + 2 * h) % 3};
+})();
+{ const p = PALS[LOOK.pal]; TOPIC.sky = [p[0], p[1]]; TOPIC.a = p[2]; TOPIC.b = p[3]; }
 const ICONS = {inf: TOPIC.ic, dig: TOPIC.ic, rob: TOPIC.ic};
+const PAT = [
+  [28, c => `<circle cx="3" cy="3" r="2.2" fill="${c}" opacity=".18"/>`],
+  [32, c => `<path d="M32 0H0V32" fill="none" stroke="${c}" stroke-width="1.2" opacity=".16"/>`],
+  [24, c => `<path d="M0 24L24 0" stroke="${c}" stroke-width="3" opacity=".12"/>`],
+  [60, c => `<path d="M0 15 Q15 0 30 15 T60 15" fill="none" stroke="${c}" stroke-width="2" opacity=".16"/>`],
+  [36, c => `<path d="M18 10V26M10 18H26" stroke="${c}" stroke-width="2.4" stroke-linecap="round" opacity=".16"/>`],
+  [40, c => `<circle cx="20" cy="20" r="9" fill="none" stroke="${c}" stroke-width="2" opacity=".15"/>`],
+  [48, c => `<path d="M0 24H16V8H32V40H48" fill="none" stroke="${c}" stroke-width="2" opacity=".14"/><circle cx="16" cy="24" r="3" fill="${c}" opacity=".2"/>`],
+  [44, c => `<path d="M22 8L25 19L36 22L25 25L22 36L19 25L8 22L19 19Z" fill="${c}" opacity=".13"/>`],
+];
+const BLOB = [
+  P => `<circle cx="930" cy="220" r="230" fill="${P.a}" opacity=".08"/><circle cx="930" cy="220" r="170" fill="#fff" opacity=".55"/>`,
+  P => `<rect x="720" y="20" width="420" height="390" rx="90" fill="${P.b}" opacity=".1" transform="rotate(-6 930 215)"/><rect x="760" y="60" width="340" height="310" rx="70" fill="#fff" opacity=".55"/>`,
+  P => `<path d="M930 0 C1150 20 1200 200 1120 330 C1040 450 800 440 730 320 C660 200 720 -10 930 0Z" fill="${P.a}" opacity=".1"/><ellipse cx="930" cy="220" rx="190" ry="160" fill="#fff" opacity=".55"/>`,
+  P => `<polygon points="930,0 1150,110 1150,330 930,440 710,330 710,110" fill="${P.b}" opacity=".09"/><polygon points="930,60 1090,140 1090,300 930,380 770,300 770,140" fill="#fff" opacity=".55"/>`,
+  P => `<circle cx="1020" cy="120" r="130" fill="${P.b}" opacity=".1"/><circle cx="860" cy="290" r="150" fill="${P.a}" opacity=".09"/><circle cx="930" cy="220" r="160" fill="#fff" opacity=".5"/>`,
+];
 function heroSVG(){
   const P = TOPIC, ic = P.ic;
   let deco = "";
-  ic.forEach((e, i) => { const x = 60 + i * 120, y = 360 + (i % 2) * 30; deco += `<g opacity=".55">${AN(4 + i * .5, `0 0;0 -14;0 0`)}${ET(x, y, 40, e)}</g>`; });
+  ic.forEach((e, i) => { const x = (LOOK.lay === 1 ? 700 : 60) + i * 100, y = 360 + ((i + LOOK.n) % 2) * 30 - (LOOK.lay === 2 ? 40 : 0); deco += `<g opacity=".55">${AN(4 + i * .5, `0 0;0 -14;0 0`)}${ET(x, y, 40, e)}</g>`; });
   return `<svg viewBox="0 0 1200 430" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="tp-${P.id}">
   <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.sky[0]}"/><stop offset="1" stop-color="${P.sky[1]}"/></linearGradient>
   <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${STROKE}"/></marker>
-  <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.2" fill="${P.a}" opacity=".18"/></pattern></defs>
+  <pattern id="dots" width="${PAT[LOOK.pat][0]}" height="${PAT[LOOK.pat][0]}" patternUnits="userSpaceOnUse">${PAT[LOOK.pat][1](P.a)}</pattern></defs>
   <rect width="1200" height="430" fill="url(#sky)"/><rect width="1200" height="430" fill="url(#dots)"/>
-  <circle cx="930" cy="220" r="230" fill="${P.a}" opacity=".08"/><circle cx="930" cy="220" r="170" fill="#fff" opacity=".55"/>
+  <g transform="translate(${LOOK.lay === 1 ? -640 : 0},0)">${BLOB[LOOK.n % BLOB.length](P)}
+  <g class="scene">${(SC[P.id] || SC.hw)(P)}</g></g>
   ${deco}
-  <g class="scene">${(SC[P.id] || SC.hw)(P)}</g>
+  ${LOOK.lay === 2 ? `<path d="M0 380 Q150 340 300 380 T600 380 T900 380 T1200 380 V430 H0Z" fill="var(--card,#fff)"/>` : ""}
+  ${LOOK.lay === 3 ? `<rect x="10" y="10" width="1180" height="410" rx="30" fill="none" stroke="${P.b}" stroke-width="6" stroke-dasharray="18 12" opacity=".55"/>` : ""}
   </svg>`;
 }
 /* оформление всей страницы по теме */
 (function topicSkin(){
   const r = document.documentElement, P = TOPIC;
-  r.dataset.topic = P.id; r.style.setProperty("--tpa", P.a); r.style.setProperty("--tpb", P.b);
+  r.dataset.topic = P.id; r.dataset.pat = LOOK.pat; r.dataset.lay = LOOK.lay; r.dataset.card = LOOK.card; r.dataset.font = LOOK.font; r.dataset.band = LOOK.band; r.style.setProperty("--tpa", P.a); r.style.setProperty("--tpb", P.b);
   r.style.setProperty("--tps1", P.sky[0]); r.style.setProperty("--tps2", P.sky[1]);
   const d = document.createElement("div"); d.className = "tdeco"; d.setAttribute("aria-hidden", "true");
-  d.innerHTML = [...Array(10)].map((_, i) => `<span style="left:${(i * 37 + 5) % 96}%;top:${(i * 53 + 12) % 92}%;animation-delay:-${i * 2.3}s;font-size:${28 + (i % 3) * 12}px">${P.ic[i % P.ic.length]}</span>`).join("");
+  d.innerHTML = [...Array(10)].map((_, i) => `<span style="left:${(i * 37 + 5 + LOOK.n * 13) % 96}%;top:${(i * 53 + 12 + LOOK.n * 7) % 92}%;animation-delay:-${i * 2.3}s;font-size:${28 + (i % 3) * 12}px">${P.ic[i % P.ic.length]}</span>`).join("");
   (document.body || r).appendChild(d);
 })();
 
 RENDER.title = () => {
   const p = D.proj;
   return `<div class="hero">${heroSVG()}<div class="htext">
-  <span class="badge">${esc(D.subj)} · ${esc(D.grade)} · №${esc(D.nr)}</span>
+  <span class="badge">${esc(D.subj)} · ${esc(D.grade)} · №${esc(D.nr)}</span>${PRAC ? ` <span class="badge prbadge">🛠️ ${K("Практикум", "Практикум")}</span>` : ""}
   <h1>${esc(D.title)}</h1><p>${esc(D.lead)}</p></div></div>
   ${goalBox()}
   <div class="meta">
@@ -427,7 +471,8 @@ RENDER.title = () => {
    <b>${K("Уақыты", "Время")}</b><span>40 ${U.min}</span>
   </div>
   ${p ? `<div class="pbox"><b>${K("Тақырып жобасы", "Проект темы")}: «${esc(p.name)}»</b>${KK ? `${p.part}-күн, барлығы ${p.parts}: ${esc(p.sub)}.` : `День ${p.part} из ${p.parts}: ${esc(p.sub)}.`}</div>` : ""}
-  <div class="row" style="margin-top:16px"><button class="btn o" data-go="1" style="font-size:19px;padding:14px 26px">▶ ${K("Сабақты бастау", "Начать урок")}</button><span class="muted" style="font-weight:800">${K("9 кезең · жеке, жұптық және топтық жұмыс", "9 этапов · индивидуальная, парная и групповая работа")}</span></div>
+  ${PRAC ? `<div class="pbox prtitle"><b>🛠️ ${K("Бүгін — практикалық сабақ", "Сегодня практический урок")}</b>${esc(PRAC.task)} <span class="muted">(${esc(PRAC.tool)})</span></div>` : ""}
+  <div class="row" style="margin-top:16px"><button class="btn o" data-go="1" style="font-size:19px;padding:14px 26px">▶ ${K("Сабақты бастау", "Начать урок")}</button><span class="muted" style="font-weight:800">${K(`${STAGES.length - 1} кезең · жеке, жұптық және топтық жұмыс`, `${STAGES.length - 1} этапов · индивидуальная, парная и групповая работа`)}</span></div>
   <div class="teach" style="margin-top:16px"><b class="h">👩‍🏫 ${K("Сабақтың қысқаша жоспары", "Краткий план урока")}</b>
   <table class="tt">
   <tr><th>${K("Сабақ мақсаты", "Цель урока")}</th><td>${GOALS.length ? GOALS.map(g => (g[0] ? "<b>" + esc(g[0]) + "</b> " : "") + esc(g[1])).join("<br>") : esc(D.lead)}</td></tr>
@@ -533,31 +578,79 @@ BIND.warm = () => {
 function checkWarm(){ if (wPos === HOW.length && st.sortOk) { markDone("warm"); confetti(); } }
 
 /* ============ 3. ЖАҢА БІЛІМ ============ */
+/* рисунки для слайдов: слово → картинка */
+const PICS = [
+  ["искусствен|нейрон|нейросет|жасанды интеллект|(?<![а-яё])(ии|жи)(?![а-яё])|перцептрон|машинн.{0,3} обуч", "🧠"], ["генератив|промпт", "✨"], ["регресс|градиент|потер", "📉"], ["обучен|оқыту|үйрен", "🎓"],
+  ["процессор|вычисл|есептеу", "⚡"], ["компьютер|ноутбук|дербес", "💻"], ["памят|жад|сохран|сақта", "💾"], ["ж[её]стк|(?<![а-яё])диск", "💽"], ["флеш|usb", "🔌"],
+  ["монитор|экран|дисплей", "🖥️"], ["клавиатур|пернетақта|клавиш|ввод|енгіз", "⌨️"], ["мыш[ьи]|тінтуір|курсор", "🖱️"], ["принтер|печат|басып шығар", "🖨️"],
+  ["наушник|колонк|динамик", "🎧"], ["микрофон", "🎤"], ["камер|фото|сурет(ке)? түсір", "📸"], ["сканер", "📠"], ["телефон|смартфон|мобильн|планшет|приложени|қосымша", "📱"],
+  ["wi-?fi|беспровод|сымсыз", "📶"], ["интернет|ғаламтор|(?<![а-яё])сет[ьиея](?![а-яё])|желі|сайт|(?<![a-z])веб|html|домен", "🌐"], ["браузер", "🧭"], ["сервер|баз.{0,3} данн|дерекқор|sql", "🗄️"],
+  ["почт|e-?mail|письм|(?<![а-яё])хат", "📧"], ["css|стил|дизайн|оформлен|безендір", "🎨"], ["пароль|парол|құпиясөз|ключ|кілт", "🔑"], ["защит|безопасн|қауіпсіз|антивирус|vpn", "🛡️"],
+  ["вирус", "🦠"], ["шифр|криптограф|rsa", "🔐"], ["блокчейн", "⛓️"], ["папк|қапшық|каталог", "📁"], ["файл|документ|құжат", "📄"], ["архив|сжат", "🗜️"],
+  ["(?<![а-яё])бит|байт|двоичн|екілік|числ|(?<![а-яё])сан(?![а-яё])", "🔢"], ["кило|мега|гига|тера|единиц|өлшем|бірлік|размер", "📏"], ["ascii|unicode|символ|таңба|кодиров", "🔣"],
+  ["текст|мәтін|редактор", "📝"], ["шрифт|букв|әріп", "🔤"], ["таблиц|кесте|ячейк|ұяшық", "📊"], ["диаграмм|график|инфограф", "📈"], ["формул|калькулятор|вычитан|сложен", "🧮"],
+  ["запрос|поиск|іздеу|найти|фильтр", "🔍"], ["алгоритм", "🧩"], ["цикл|повтор|қайтала", "🔁"], ["услов|ветвлен|(?<![а-яё])если|шарт|(?<![a-z])if(?![a-z])", "🔀"],
+  ["переменн|айнымалы", "📦"], ["функци", "⚙️"], ["спис|массив|тізім|кортеж", "📋"], ["строк|жол[ы]? |(?<![a-z])str", "🧵"], ["python|питон", "🐍"],
+  ["черепах|turtle|тасбақа", "🐢"], ["программ|бағдарлам|(?<![а-яё])код", "🧑‍💻"], ["scratch|спрайт|персонаж|кейіпкер|костюм", "🐱"], ["игр[аыуе]|ойын|pygame", "🎮"],
+  ["робот", "🦾"], ["мотор|двигател|қозғалтқыш|шестер|зубчат|тісті|механизм|передач", "⚙️"], ["колес|колёс|дөңгелек", "🛞"], ["датчик|сенсор|гироскоп|ультразвук", "📡"],
+  ["светодиод|(?<![а-яё])свет(?![а-яё])|led|лампочк|шам", "💡"], ["светофор|бағдаршам", "🚦"], ["кнопк|батырма", "🔘"], ["батаре|аккумулятор|питан|энерги", "🔋"],
+  ["провод|(?<![а-яё])сым(?![а-яё])|цеп[ьи]|схем|arduino|плат[аыу]", "🔌"], ["скорост|жылдамд", "🏎️"], ["расстоян|қашықт|длин|ұзынд", "📏"], ["поворот|бұрыл|бұру", "↪️"],
+  ["(?<![а-яё])лини|сызық|траектор", "🛣️"], ["цвет|(?<![а-яё])түс|палитр|радуг", "🌈"], ["пиксел|растр", "🟦"], ["вектор|фигур|геометр", "📐"], ["рисун|рису|сурет|изображ|картин|холст", "🖼️"],
+  ["видео|бейне|фильм", "🎬"], ["звук|дыбыс|музык|аудио|мелоди", "🎵"], ["анимац|кадр", "🎞️"], ["презентац|слайд", "📽️"], ["3d|тр[её]хмер|tinkercad|куб|модел", "🧊"],
+  ["граф|вершин|узел|төбе", "🕸️"], ["ребр|связ|ссылк|сілтеме|ярлык|жарлық", "🔗"], ["маршрут|карт[аеуы](?![а-яё])|навигац|(?<![а-яё])путь|кратчайш", "🗺️"], ["логик|логикал", "🔣"],
+  ["истин|ложь|true|false|ақиқат|жалған", "✅"], ["этик|честн|адал|ответствен|жауапкер", "⚖️"], ["авторск|лицензи|құқық", "©️"], ["проект|жоба|стартап|бизнес|ракет|космос|ғарыш", "🚀"],
+  ["иде[яиюй]|идей", "💡"], ["исполнител|команд|бұйрық", "🚩"], ["(?<![а-яё])шаг|қадам|последовательн|реттілік", "👣"], ["лабиринт", "🌀"], ["вывод|шығар|результат|нәтиже", "🏁"],
+  ["ошибк|қате|отладк|баг", "🐞"], ["тест|проверк|тексер", "✔️"], ["(?<![а-яё])(сор|соч|тжб|бжб)(?![а-яё])|оценив|бағалау", "🏆"], ["сортиров|упорядоч", "🔃"], ["рекурс", "🪆"],
+  ["время|уақыт|таймер|секунд|минут|часы", "⏱️"], ["облак|бұлт", "☁️"], ["спутник", "🛰️"], ["умн.{0,3} дом|ақылды үй", "🏠"], ["окн[оа]|терезе", "🪟"], ["рабоч.{0,3} стол|жұмыс үстел", "🖥️"],
+  ["значок|иконк|белгіше", "🔲"], ["меню|мәзір", "📜"], ["слов[оа]|сөз|чат|сообщен|хабарлама|диалог|общени", "💬"], ["соцсет|әлеуметтік", "📱"], ["газет|блог|новост|жаңалық", "📰"],
+  ["книг|кітап|библиотек", "📚"], ["информац|ақпарат|данн|дерек", "🗂️"], ["учени|оқушы|ребён|дет[иь]|бала", "🧒"], ["учител|мұғалім", "🧑‍🏫"], ["корзин|себет|удал|жою|мусор", "🗑️"],
+  ["копир|көшір|буфер", "📋"], ["вентилятор", "🌀"], ["самол[её]т|ұшақ", "✈️"], ["лодк|парусник|қайық|кораб", "⛵"], ["животн|жануар|зоопарк", "🐾"], ["(?<![а-яё])лев(?![а-яё])|арыстан", "🦁"],
+  ["обезьян|маймыл", "🐒"], ["аллигатор|крокодил", "🐊"], ["машин[аыу](?! обуч)|автомоб|көлік", "🚗"], ["футбол|вратар", "⚽"], ["соревнов|жарыс|турнир|wro", "🏆"], ["финиш|мәре", "🏁"],
+  ["сумо", "🤼"], ["кегл", "🎳"], ["сказк|ертегі", "🧚"], ["театр|сцен|сахна", "🎭"], ["праздник|мереке", "🎉"], ["здоров|денсаулық|эргоном|осанк|зрени", "🧘"], ["глаз|(?<![а-яё])көз", "👁️"],
+  ["(?<![а-яё])ух[оа]|құлақ|слух", "👂"], ["человек|адам|люд", "🧑"], ["деньг|ақша|цен[аы]|бюджет|баға(?![л])", "💰"], ["магазин|дүкен|покуп", "🛒"], ["погод|ауа райы", "🌦️"],
+  ["природ|табиғат|дерев|ағаш", "🌳"], ["(?<![а-яё])вод[аыуе](?![а-яё])|полив|суар", "💧"], ["растен|өсімдік", "🌱"], ["температур", "🌡️"], ["рычаг|иінтірек|кран", "🏗️"],
+].map(([r, e]) => [new RegExp(r, "i"), e]);
+function pics(h, b, n){
+  const H = plain(h || "").toLowerCase(), B = plain(String(b || "").replace(/<[^>]+>/g, " ")).toLowerCase(), sc = [];
+  PICS.forEach(([r, e], i) => { const s = (r.test(H) ? 3 : 0) + (r.test(B) ? 1 : 0); if (s) sc.push([s, i, e]); });
+  const out = [];
+  sc.sort((x, y) => y[0] - x[0] || x[1] - y[1]).forEach(x => { if (!out.includes(x[2])) out.push(x[2]); });
+  TOPIC.ic.forEach(e => { if (!out.includes(e)) out.push(e); });
+  return out.slice(0, n || 4);
+}
+/* объёмная сцена: подиум, большая картинка, орбита */
+function art3d(p, k){
+  return `<div class="sl-art" aria-hidden="true"><div class="a3d a3d-${k % 3}"><div class="plat"><i></i></div><div class="shd"></div>
+  <div class="ring">${p.slice(1, 4).map((e, i) => `<b style="animation-delay:-${i * 4 + k}s">${e}</b>`).join("")}</div><div class="big">${p[0]}</div></div></div>`;
+}
+function cube3d(f){ return `<div class="sl-art" aria-hidden="true"><div class="cube">${f.slice(0, 6).map(e => `<i>${e}</i>`).join("")}</div><div class="cshd"></div></div>`; }
+function uniq(p, used){ const k = p.findIndex(e => !used.has(e)); const q = k > 0 ? [p[k], ...p.filter((_, j) => j !== k)] : p.slice(); used.add(q[0]); return q; }
 function slides(){
-  const ic = ICONS[D.part] || ICONS.inf, col = [TOPIC.a, TOPIC.b, "#0c9a77", "#d63b77", "#7c4dff", "#0b7285"], S = [];
-  S.push({c: "#141838", ic: "📘", k: "cover", h: esc(D.title), b: `<p class="sl-lead">${terms(D.lead)}</p>${GOALS.length ? `<div class="sl-goal"><b>🎯 ${K("Оқу мақсаты", "Цель обучения")}</b>${GOALS.map(g => `<span>${esc(g[1])}</span>`).join("")}</div>` : ""}`});
-  D.theory.forEach(([h, p], i) => S.push({c: col[i % col.length], ic: ic[i % ic.length], n: i + 1, h, b: `<p class="sl-p">${p}</p>`}));
-  S.push({c: "#0c9a77", ic: "✅", h: K("Қалай жасаймыз", "Как это сделать"), b: `<ol class="sl-steps">${D.how.map(x => `<li>${x}</li>`).join("")}</ol>`});
-  S.push({c: "#f0661a", ic: "💡", h: K("Мысал", "Пример"), b: `<p class="sl-p">${D.ex}</p>`});
-  S.push({c: "#e0a800", ic: "⭐", h: K("Есте сақта", "Запомни"), b: `<div class="sl-chain">${HOW.map((h, i) => `<span><i>${i + 1}</i>${esc(h)}</span>`).join("")}</div>`});
+  const col = [TOPIC.a, TOPIC.b, "#0c9a77", "#d63b77", "#7c4dff", "#0b7285"], S = [], U1 = new Set(), U2 = new Set();
+  S.push({c: "#141838", k: "cover", h: esc(D.title), art: cube3d([...TOPIC.ic, "📘"]), b: `<p class="sl-lead">${terms(D.lead)}</p>${GOALS.length ? `<div class="sl-goal"><b>🎯 ${K("Оқу мақсаты", "Цель обучения")}</b>${GOALS.map(g => `<span>${esc(g[1])}</span>`).join("")}</div>` : ""}`});
+  D.theory.forEach(([h, p], i) => S.push({c: col[i % col.length], n: i + 1, h, art: art3d(uniq(pics(h, p, 6), U1), i), b: `<p class="sl-p">${p}</p>`}));
+  S.push({c: "#0c9a77", k: "wide", h: `✅ ${K("Қалай жасаймыз", "Как это сделать")}`, b: `<ol class="st3d">${D.how.map((x, i) => `<li style="--i:${i}"><span class="sti">${uniq(pics(x, "", 6), U2)[0]}</span><span class="stn">${i + 1}</span><span class="stt">${x}</span></li>`).join("")}</ol>`});
+  S.push({c: "#f0661a", h: `💡 ${K("Мысал", "Пример")}`, art: art3d(uniq(pics(D.ex, D.title, 6), U1), 7), b: `<p class="sl-p">${D.ex}</p>`});
+  S.push({c: "#e0a800", k: "wide", h: `⭐ ${K("Есте сақта", "Запомни")}`, b: `<div class="sl-chain">${HOW.map((h, i) => `<span style="--i:${i}"><i>${i + 1}</i>${esc(h)}</span>`).join("")}</div>`});
   return S;
 }
 let SLI = 0;
-RENDER.learn = () => { const S = slides(); SLI = Math.min(st.sli || 0, S.length - 1); return teachBox("learn") + bot(K("Бұл — презентация. Слайдтарды ▶ батырмасымен немесе тақтадағы саусақпен ауыстыр. Көк сөздерді бас — түсіндіремін!", "Это презентация. Листай слайды кнопкой ▶ или пальцем по доске. Нажимай синие слова — объясню!"), "D") +
+RENDER.learn = () => { const S = slides(); SLI = Math.min(st.sli || 0, S.length - 1); return teachBox("learn") + bot(K("Бұл — 3D-презентация. Слайдтарды ▶ батырмасымен немесе саусақпен ауыстыр. Суреттің үстінен жүргізсең, ол бұрылады. Көк сөздерді бас — түсіндіремін!", "Это 3D-презентация. Листай слайды кнопкой ▶ или пальцем. Проведи по картинке — она поворачивается. Нажимай синие слова — объясню!"), "D") +
 `<div class="deck" id="deck" tabindex="0" aria-roledescription="${K("презентация", "презентация")}">
  <div class="slides" id="slides">${S.map((x, i) => `<section class="slide ${i === SLI ? "on" : ""} ${x.k || ""}" style="--sc:${x.c}" aria-hidden="${i !== SLI}">
   <div class="sl-bar"><span>${esc(D.subj)} · ${esc(D.grade)} · №${esc(D.nr)}</span><span>${i + 1} / ${S.length}</span></div>
-  <div class="sl-in"><span class="sl-ic" aria-hidden="true">${x.ic}</span><h2 class="sl-h">${x.n ? `<span class="sl-num">${x.n}</span>` : ""}${x.h}</h2><div class="sl-b">${x.b}</div></div></section>`).join("")}</div>
+  <div class="sl-in${x.art ? " has-art" : ""}"><div class="sl-tx"><h2 class="sl-h">${x.n ? `<span class="sl-num">${x.n}</span>` : ""}${x.h}</h2><div class="sl-b">${x.b}</div></div>${x.art || ""}</div></section>`).join("")}</div>
  <div class="dctl"><button class="dbtn" id="dPrev" aria-label="${U.prev}">◀</button>
   <div class="dots">${S.map((_, i) => `<button data-d="${i}" class="${i === SLI ? "on" : ""}" aria-label="${i + 1}"></button>`).join("")}</div>
   <span class="dcnt" id="dCnt">${SLI + 1} / ${S.length}</span>
   <button class="dbtn" id="dFull" title="${K("Толық экран", "На весь экран")}">⛶</button><button class="dbtn o" id="dNext" aria-label="${U.next}">▶</button></div>
 </div>
 <h3 style="margin-top:18px">🃏 ${K("Өзіңді тексер: карточканы аудар", "Проверь себя: переверни карточку")}</h3>
-<div class="flips">${GLOSS.map(([h, p], i) => `<button class="flip" data-flip aria-label="${esc(h)}"><span class="in"><span class="fr">${esc(h)}<small>${K("аудару үшін бас", "нажми, чтобы перевернуть")}</small></span><span class="bk">${p}</span></span></button>`).join("")}</div>
+<div class="flips">${GLOSS.map(([h, p], i) => `<button class="flip" data-flip aria-label="${esc(h)}"><span class="in"><span class="fr"><span class="fe">${pics(h, p, 1)[0]}</span>${esc(h)}<small>${K("аудару үшін бас", "нажми, чтобы перевернуть")}</small></span><span class="bk">${p}</span></span></button>`).join("")}</div>
 <div class="row" style="margin-top:14px"><button class="btn t" id="gotIt">✅ ${K("Түсіндім!", "Понятно!")}</button></div><div class="fb" id="learnFb"></div>` + navBtns(); };
 function showSlide(i){
   const sl = $$("#slides .slide"); if (!sl.length) return; SLI = Math.max(0, Math.min(sl.length - 1, i));
+  const box = $("#slides"); if (box && box.offsetWidth) box.style.setProperty("--dz", -Math.round(box.offsetWidth / 2) + "px");
   sl.forEach((x, k) => { x.classList.toggle("on", k === SLI); x.classList.toggle("past", k < SLI); x.setAttribute("aria-hidden", k !== SLI); });
   $$("#deck .dots button").forEach((x, k) => x.classList.toggle("on", k === SLI));
   $("#dCnt").textContent = `${SLI + 1} / ${sl.length}`; $("#dPrev").disabled = SLI === 0; $("#dNext").disabled = SLI === sl.length - 1;
@@ -568,6 +661,7 @@ function deckKey(e){ if (STAGES[CUR].id !== "learn" || $(".ov") || /INPUT|TEXTAR
   if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); showSlide(SLI + 1); sfx.click(); }
   if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); showSlide(SLI - 1); sfx.click(); } }
 document.addEventListener("keydown", deckKey);
+addEventListener("resize", () => { const b = $("#slides"); if (b && b.offsetWidth) b.style.setProperty("--dz", -Math.round(b.offsetWidth / 2) + "px"); });
 BIND.learn = () => {
   const dk = $("#deck");
   $("#dPrev").onclick = () => { showSlide(SLI - 1); sfx.click(); };
@@ -575,6 +669,10 @@ BIND.learn = () => {
   $$("#deck .dots button").forEach(b => b.onclick = () => { showSlide(+b.dataset.d); sfx.click(); });
   let x0 = null;
   $("#slides").addEventListener("pointerdown", e => { x0 = e.clientX; });
+  const sb = $("#slides");
+  sb.addEventListener("pointermove", e => { const r = sb.getBoundingClientRect(); if (!r.width) return;
+    sb.style.setProperty("--ry", (((e.clientX - r.left) / r.width - .5) * 30).toFixed(1) + "deg"); sb.style.setProperty("--rx", (-((e.clientY - r.top) / r.height - .5) * 18).toFixed(1) + "deg"); });
+  sb.addEventListener("pointerleave", () => { sb.style.setProperty("--ry", "0deg"); sb.style.setProperty("--rx", "0deg"); });
   $("#slides").addEventListener("pointerup", e => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 50) { showSlide(SLI + (dx < 0 ? 1 : -1)); sfx.click(); } });
   $("#dFull").onclick = () => {
     const fs = document.fullscreenElement || document.webkitFullscreenElement;
@@ -705,7 +803,7 @@ BIND.play = () => {
 };
 /* отслеживаем ошибки и решения в тренажёре */
 new MutationObserver(recs => { const o = STAGE_EL.querySelector(".sto"); if (o && o.classList.contains("bad") && recs.some(r => r.target === o || o.contains(r.target))) { BADS++; sfx.no(); } }).observe(STAGE_EL, {subtree: true, attributes: true, attributeFilter: ["class"], childList: true, characterData: true});
-setInterval(() => { const M = MIS()[LV], m = D.missions[LV]; if (CUR === 4 && M && m.kind !== "input" && !solvedNow[LV] && STAGE_EL.isConnected) { let ok = false; try { ok = !!M.check(); } catch (e) {} if (ok) won(LV); } }, 300);
+setInterval(() => { const M = MIS()[LV], m = D.missions[LV]; if (STAGES[CUR].id === "play" && M && m.kind !== "input" && !solvedNow[LV] && STAGE_EL.isConnected) { let ok = false; try { ok = !!M.check(); } catch (e) {} if (ok) won(LV); } }, 300);
 
 /* ============ ⚡ БОНУС: смешай цвет + пиксель-арт ============ */
 const MIXC = [[K("Қызғылт сары", "Оранжевый"), 255, 153, 0], [K("Күлгін", "Фиолетовый"), 153, 51, 204], [K("Көгілдір-жасыл", "Бирюзовый"), 0, 153, 153], [K("Қызғылт", "Розовый"), 255, 102, 153], [K("Сары", "Жёлтый"), 255, 204, 0], [K("Аспан көк", "Небесный"), 51, 153, 255], [K("Ашық жасыл", "Салатовый"), 153, 204, 51], [K("Қоңыр", "Коричневый"), 153, 102, 51]];
@@ -872,6 +970,185 @@ BIND.check = () => {
   $("#mSolo").onclick = () => { QTEAM = false; st.qteam = false; save(); go(CUR); };
 };
 
+/* ============ 7½. ДӘПТЕРМЕН ЖҰМЫС: тапсырмалар дәптері ============ */
+const NB_SVG = '<svg viewBox="0 0 74 60" aria-hidden="true"><rect x="6" y="6" width="30" height="46" rx="4" fill="#fff"/><rect x="38" y="6" width="30" height="46" rx="4" fill="#fff"/><path d="M12 16h18M12 24h18M12 32h14M44 16h18M44 24h18M44 32h12" stroke="#9fb4e6" stroke-width="2.5" stroke-linecap="round"/><rect x="35" y="4" width="4" height="50" rx="2" fill="#1b1e3a" opacity=".25"/><g transform="rotate(35 58 40)"><rect x="54" y="18" width="8" height="34" rx="2" fill="#ffd43b"/><path d="M54 52l4 8 4-8z" fill="#f4c095"/><rect x="54" y="16" width="8" height="5" rx="1" fill="#ff8787"/></g></svg>';
+const nbNorm = v => String(v == null ? "" : v).toLocaleLowerCase(KK ? "kk" : "ru").replace(/ё/g, "е").replace(/[«»"'“”.,;:!?()\[\]]/g, " ").replace(/\s*([+→=×%°/−-])\s*/g, "$1").replace(/\s+/g, " ").trim();
+function nbLev(a, b){ if (Math.abs(a.length - b.length) > 3) return 9; const m = Array.from({length: b.length + 1}, (_, j) => j); for (let i = 1; i <= a.length; i++) { let p = m[0]; m[0] = i; for (let j = 1; j <= b.length; j++) { const t = m[j]; m[j] = Math.min(m[j] + 1, m[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return m[b.length]; }
+/* нұсқалар: «ОЗУ (жедел жад)» → ОЗУ (жедел жад) | ОЗУ | жедел жад */
+const nbAlts = s => { s = String(s || ""); const r = [s], m = s.match(/^([^(]+)\(([^)]+)\)/); if (m) r.push(m[1], m[2]); if (/\s\/\s|\s—\s/.test(s)) r.push(...s.split(/\s\/\s|\s—\s/)); return [...new Set(r.map(nbNorm).filter(Boolean))]; };
+const nbHit = (v, alts) => { const n = nbNorm(v); if (!n) return false; const nw = " " + n + " "; return alts.some(a => nw.includes(" " + a + " ") || (/[^\p{L}\d ]/u.test(a) && n.includes(a)) || (a.length >= 5 && nbLev(n, a) <= Math.floor(a.length / 6))); };
+const NBI = (() => {
+  const it = [], ic = TOPIC.ic && TOPIC.ic.length ? TOPIC.ic : ["✏️"];
+  const th = (D.theory || []).filter(t => t && t[0] && t[1] && String(t[0]).length <= 40 && !nbNorm(t[1]).includes(nbNorm(t[0])));
+  const bank = [...new Set((D.theory || []).map(t => String(t && t[0] || "")).filter(x => x && x.length <= 40))].sort((x, y) => (x.length * 7 + x.charCodeAt(0)) % 5 - (y.length * 7 + y.charCodeAt(0)) % 5);
+  th.slice(0, 2).forEach(t => it.push({kind: "write", t: K("Анықтамаға сәйкес терминді жаз:", "Запиши термин по определению:") + " «" + t[1] + "»", ans: nbAlts(t[0]), sample: t[0], bank}));
+  const mt = (D.match || []).filter(m => m && m[0] && m[1] && String(m[1]).length <= 40).slice(0, 4);
+  if (mt.length >= 2) it.push({kind: "table", t: K("Кестені толтыр: әр мысалға сәйкес ұғымды жаз.", "Заполни таблицу: к каждому примеру запиши подходящее понятие."), cols: [K("Мысал", "Пример"), K("Ұғым", "Понятие")], rows: mt.map(m => [String(m[0]), String(m[1])]), sample: mt.map(m => m[1]).join(", "), bank: [...new Set(mt.map(m => String(m[1])))].reverse()});
+  const qz = (D.quiz || []).filter(q => q && q[1] && q[1][q[2]] != null && String(q[1][q[2]]).length <= 30 && nbNorm(q[1][q[2]]).length > 0 && String(q[0]).length <= 120 && !/^[\d\s+−\-×÷=*\/().,?xх]+$/i.test(String(q[0])));
+  const q = qz[qz.length - 1];
+  if (q) it.push({kind: "write", t: K("Сұраққа жазбаша жауап бер:", "Ответь письменно:") + " " + q[0], ans: nbAlts(q[1][q[2]]), sample: String(q[1][q[2]])});
+  it.push({kind: "draw", t: K("Тақырып бойынша сурет немесе сызба сал:", "Нарисуй рисунок или схему по теме:") + " «" + (D.simtitle || D.title) + "»"});
+  it.push({kind: "write", lines: 2, min: 12, t: K("Бүгін сабақта не үйрендің? 1–2 сөйлем жаз.", "Что нового ты узнал(а) на уроке? Напиши 1–2 предложения.")});
+  return it.map((x, k) => Object.assign(x, {pic: ic[k % ic.length]}));
+})();
+const NBD = k => "l5nbd:" + D.id + ":" + k;
+const nbDate = () => { const d = new Date(), m = d.getMonth(); return KK ? `${d.getDate()} ${["қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым", "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан"][m]}` : `${d.getDate()} ${["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"][m]}`; };
+const NBPENS = ["#1b1e3a", "#e03131", "#1c7ed6", "#2b9a3e", "#f59f00", "#7950f2"];
+RENDER.nb = () => {
+  const v = st.nbv = st.nbv || {}, s = st.nbst = st.nbst || {};
+  const card = (it, k) => {
+    const val = v[k]; let a = "";
+    if (it.kind === "write") a = (it.lines || 1) > 1 ? `<textarea rows="${it.lines}" data-nk="${k}" placeholder="${K("Осында жаз…", "Пиши здесь…")}" spellcheck="false">${esc(val || "")}</textarea>` : `<input class="ln" data-nk="${k}" placeholder="${K("Осында жаз…", "Пиши здесь…")}" autocomplete="off" spellcheck="false" value="${esc(val || "")}">`;
+    else if (it.kind === "table") { const vals = Array.isArray(val) ? val : []; a = `<div class="scroll"><table><thead><tr>${it.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${it.rows.map((r, i) => `<tr><td><input value="${esc(r[0])}" readonly class="fx"></td><td><input data-nk="${k}" data-r="${i}" value="${esc(vals[i] || "")}" autocomplete="off" spellcheck="false"></td></tr>`).join("")}</tbody></table></div>`; }
+    else a = `<div class="pad" data-nk="${k}"><canvas></canvas></div><div class="pens">${NBPENS.map((c, i) => `<button type="button" data-c="${c}" style="background:${c}" class="${i ? "" : "on"}" aria-label="${c}"></button>`).join("")}<button type="button" class="er" data-c="er">🧽 ${K("Өшіргіш", "Ластик")}</button><button type="button" class="er" data-c="clr">✕ ${K("Тазалау", "Очистить")}</button></div>`;
+    return `<div class="nbq ${s[k] || ""}" data-k="${k}"><div class="pic"><i>${k + 1}</i>${esc(it.pic)}</div><div class="q">${esc(it.t)}${it.bank && it.bank.length > 1 ? `<span class="wb">${K("Сөздер:", "Слова для ответа:")} ${it.bank.map(w => `<i>${esc(w)}</i>`).join("")}</span>` : ""}</div><div class="a">${a}<p class="hint" hidden></p>${it.sample ? `<p class="smp tonly">${K("Үлгі жауап:", "Образец ответа:")} ${esc(it.sample)}</p>` : ""}</div></div>`;
+  };
+  return teachBox("nb") + bot(K("Енді дәптермен жұмыс! Жауапты пернетақтамен жаз, суретті тінтуірмен немесе саусақпен сал. Соңында «Дәптерді тексеру» бас.", "Теперь работа в тетради! Пиши ответ на клавиатуре, рисуй мышью или пальцем. В конце нажми «Проверить тетрадь».")) +
+  `<div class="nbbar"><b id="nbCnt"></b><div class="bar2"><i id="nbBar"></i></div></div>
+  <div class="nbk"><div class="cover">${NB_SVG}<div><b>${K("Электронды дәптер", "Электронная тетрадь")}</b><span>${esc(D.subj)} · ${esc(D.grade)} · №${esc(D.nr)}</span></div></div>
+  <div class="pg"><p class="nbh">${nbDate()}. ${K("Сынып жұмысы.", "Классная работа.")}<br>${K("Тақырып:", "Тема:")} «${esc(D.title)}»</p>
+  <div id="nbl">${NBI.map(card).join("")}</div>
+  <div class="row nbrow"><button class="btn o" id="nbCk">✓ ${K("Дәптерді тексеру", "Проверить тетрадь")}</button>${typeof liveSend() === "function" ? `<button class="btn w" id="nbSend2">📤 ${K("Мұғалімге жіберу", "Отправить учителю")}</button>` : `<button class="btn w" id="nbDl2">💾 ${K("Суретін сақтау", "Сохранить картинкой")}</button>`}<button class="btn w" id="nbFree">📓 ${K("Таза бет", "Чистая страница")}</button></div>
+  <p class="fb" id="nbFb" aria-live="polite"></p></div></div>` + navBtns();
+};
+function nbCheckOne(it, k){
+  const v = (st.nbv || {})[k];
+  if (it.kind === "write") { const n = nbNorm(v); if (!n) return [false, ""]; if (it.ans) return [nbHit(v, it.ans), n]; return [n.length >= (it.min || 2), n]; }
+  if (it.kind === "table") { const vals = Array.isArray(v) ? v : []; const res = it.rows.map((r, i) => nbHit(vals[i], nbAlts(r[1]))); return [res.every(Boolean), vals.join(""), res]; }
+  let has = false; try { has = !!localStorage.getItem(NBD(k)); } catch (e) {} return [has, has ? "1" : ""];
+}
+function nbUpd(){
+  const s = st.nbst || {}, done = NBI.filter((_, k) => s[k] === "ok").length;
+  const c = $("#nbCnt"); if (!c) return;
+  c.textContent = `${K("Дәптердегі тапсырмалар", "Задания в тетради")}: ${done} / ${NBI.length}`; $("#nbBar").style.width = (done / NBI.length * 100) + "%";
+}
+function nbImage(){
+  const W = 1000, pad = 28, cv = document.createElement("canvas"), g = cv.getContext("2d");
+  const wrap = (t, w, font) => { g.font = font; const out = []; String(t || "").split("\n").forEach(par => { let line = ""; par.split(" ").forEach(word => { const tryL = line ? line + " " + word : word; if (g.measureText(tryL).width > w && line) { out.push(line); line = word; } else line = tryL; }); out.push(line); }); return out; };
+  const Fq = "bold 22px Nunito, Arial, sans-serif", Fa = "24px 'Comic Sans MS', 'Segoe Print', Nunito, sans-serif";
+  const blocks = NBI.map((it, k) => {
+    const v = (st.nbv || {})[k], q = wrap(`${k + 1}. ${it.t}`, W - pad * 2 - 40, Fq); let h = q.length * 30 + 16, ans = [], img = null;
+    if (it.kind === "write") { ans = wrap(v || "—", W - pad * 2 - 20, Fa); h += ans.length * 34; }
+    else if (it.kind === "table") { h += it.rows.length * 40 + 44; }
+    else { try { img = localStorage.getItem(NBD(k)); } catch (e) {} h += 300; }
+    return {it, k, q, ans, img, h: h + 20};
+  });
+  const head = 120; cv.width = W; cv.height = head + blocks.reduce((a, b) => a + b.h, 0) + 20;
+  g.fillStyle = "#fffdf7"; g.fillRect(0, 0, W, cv.height);
+  g.strokeStyle = "#d8e6fb"; g.lineWidth = 1; for (let y = 0; y < cv.height; y += 24) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  g.strokeStyle = "#f3a6a6"; g.lineWidth = 2; g.beginPath(); g.moveTo(18, 0); g.lineTo(18, cv.height); g.stroke();
+  g.fillStyle = "#1b1e3a"; g.font = "bold 26px Nunito, Arial, sans-serif"; g.fillText(`${st.name || ""}${st.cls ? " · " + st.cls : ""}`, pad + 10, 40);
+  g.font = "20px Nunito, Arial, sans-serif"; g.fillText(`${nbDate()} · ${D.subj} · №${D.nr}`, pad + 10, 72); g.font = "bold 22px Nunito, Arial, sans-serif"; g.fillText(`«${String(D.title).slice(0, 70)}»`, pad + 10, 102);
+  let y = head; const s = st.nbst || {}, loads = [];
+  blocks.forEach(b => {
+    g.fillStyle = s[b.k] === "ok" ? "#f3fbf5" : s[b.k] === "bad" ? "#fff5f5" : "#ffffff"; g.strokeStyle = s[b.k] === "ok" ? "#2b9a3e" : s[b.k] === "bad" ? "#e03131" : "#e9e4d6"; g.lineWidth = 2;
+    g.beginPath(); if (g.roundRect) g.roundRect(pad, y, W - pad * 2, b.h - 10, 12); else g.rect(pad, y, W - pad * 2, b.h - 10); g.fill(); g.stroke();
+    let yy = y + 30; g.fillStyle = "#1b1e3a"; g.font = Fq; b.q.forEach(l => { g.fillText(l, pad + 14, yy); yy += 30; });
+    if (s[b.k]) { g.font = "bold 26px Nunito, Arial, sans-serif"; g.fillStyle = s[b.k] === "ok" ? "#2b9a3e" : "#e03131"; g.fillText(s[b.k] === "ok" ? "✓" : "✗", W - pad - 36, y + 32); }
+    yy += 6;
+    if (b.it.kind === "write") { g.fillStyle = "#1c3d8f"; g.font = Fa; b.ans.forEach(l => { g.fillText(l, pad + 20, yy + 4); yy += 34; }); }
+    else if (b.it.kind === "table") { const vals = Array.isArray((st.nbv || {})[b.k]) ? st.nbv[b.k] : [], cw = (W - pad * 2 - 40) / 2; g.strokeStyle = "#c9cede"; g.lineWidth = 1.5;
+      [b.it.cols].concat(b.it.rows.map((r, i) => [r[0], vals[i] || ""])).forEach((row, i) => { row.forEach((c, j) => { const x = pad + 20 + j * cw; g.strokeRect(x, yy - 4, cw, 40); g.fillStyle = i === 0 || j === 0 ? "#1b1e3a" : "#1c3d8f"; g.font = i === 0 ? "bold 18px Nunito, Arial" : j === 0 ? "bold 19px Nunito, Arial" : "20px 'Comic Sans MS', Nunito"; g.fillText(String(c).slice(0, 38), x + 8, yy + 22); }); yy += 40; }); }
+    else if (b.img) { const im = new Image(), x0 = pad + 20, y0 = yy; loads.push(new Promise(r => { im.onload = () => { const sc = Math.min((W - pad * 2 - 40) / im.width, 280 / im.height); g.fillStyle = "#fff"; g.fillRect(x0, y0, im.width * sc, im.height * sc); g.drawImage(im, x0, y0, im.width * sc, im.height * sc); r(); }; im.onerror = r; im.src = b.img; setTimeout(r, 1500); })); }
+    else { g.fillStyle = "#8a90b8"; g.font = Fa; g.fillText("—", pad + 20, yy + 4); }
+    y += b.h;
+  });
+  return Promise.all(loads).then(() => { let q = 0.82, sc = 1, out = cv.toDataURL("image/jpeg", q);
+    while (out.length > 880000 && q > 0.35) { q -= 0.12; if (q < 0.5 && sc === 1) { sc = 0.7; const c2 = document.createElement("canvas"); c2.width = W * sc; c2.height = cv.height * sc; c2.getContext("2d").drawImage(cv, 0, 0, c2.width, c2.height); out = c2.toDataURL("image/jpeg", q); continue; } out = cv.toDataURL("image/jpeg", q); }
+    return out; });
+}
+function nbText(){ return NBI.map((it, k) => { const v = (st.nbv || {})[k], s = (st.nbst || {})[k]; const a = it.kind === "write" ? (v || "—") : it.kind === "table" ? it.rows.map((r, i) => `${r[0]} — ${(Array.isArray(v) ? v[i] : "") || "…"}`).join("; ") : (v ? K("сурет салынды", "рисунок есть") : "—"); return `${k + 1}) ${s === "ok" ? "✓" : s === "bad" ? "✗" : "·"} ${a}`; }).join("\n"); }
+BIND.nb = () => {
+  const v = st.nbv = st.nbv || {}, s = st.nbst = st.nbst || {}, box = $("#nbl");
+  const card = k => box.querySelector(`.nbq[data-k="${k}"]`);
+  const touch = k => { delete s[k]; const c = card(k); c.className = "nbq"; c.querySelector(".hint").hidden = true; save(); nbUpd(); };
+  $$("textarea[data-nk],input.ln[data-nk]", box).forEach(x => x.addEventListener("input", () => { v[x.dataset.nk] = x.value; touch(x.dataset.nk); }));
+  $$("td input[data-nk]", box).forEach(x => x.addEventListener("input", () => { const k = x.dataset.nk, a = Array.isArray(v[k]) ? v[k] : []; a[+x.dataset.r] = x.value; v[k] = a; x.classList.remove("ok", "bad"); touch(k); }));
+  $$(".pad", box).forEach(pd => {
+    const k = pd.dataset.nk, cv = pd.querySelector("canvas"); let col = NBPENS[0], er = false, down = false, last = null, ctx = null;
+    const fit = () => { const r = pd.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; let old = null; try { old = localStorage.getItem(NBD(k)); } catch (e) {}
+      cv.width = Math.max(1, Math.round((r.width || 600) * dpr)); cv.height = Math.max(1, Math.round((r.height || 230) * dpr)); ctx = cv.getContext("2d"); if (ctx.scale) ctx.scale(dpr, dpr); ctx.lineCap = ctx.lineJoin = "round";
+      if (old) { const im = new Image(); im.onload = () => ctx.drawImage(im, 0, 0, r.width || 600, r.height || 230); im.src = old; } };
+    fit(); if (window.ResizeObserver) new ResizeObserver(() => { if (!down) fit(); }).observe(pd);
+    const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cv.addEventListener("pointerdown", e => { down = true; last = pos(e); try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
+    cv.addEventListener("pointermove", e => { if (!down) return; const p2 = pos(e); ctx.globalCompositeOperation = er ? "destination-out" : "source-over"; ctx.strokeStyle = col; ctx.lineWidth = er ? 22 : 4; ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke(); last = p2; });
+    const end = () => { if (!down) return; down = false; try { localStorage.setItem(NBD(k), cv.toDataURL("image/png")); } catch (e) {} v[k] = 1; touch(k); };
+    cv.addEventListener("pointerup", end); cv.addEventListener("pointerleave", end); cv.addEventListener("pointercancel", end);
+    $$(".pens button", pd.parentNode).forEach(b => b.addEventListener("click", () => {
+      if (b.dataset.c === "clr") { ctx.clearRect(0, 0, cv.width, cv.height); try { localStorage.removeItem(NBD(k)); } catch (e) {} delete v[k]; touch(k); return; }
+      er = b.dataset.c === "er"; if (!er) col = b.dataset.c; $$(".pens button", pd.parentNode).forEach(x => x.classList.toggle("on", x === b && b.dataset.c !== "clr")); }));
+    pd.__draw = () => { down = true; ctx.strokeStyle = "#e03131"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(30, 40); ctx.lineTo(160, 120); ctx.stroke(); end(); };
+  });
+  $("#nbCk").onclick = () => {
+    let all = true;
+    NBI.forEach((it, k) => { const [ok, has, cells] = nbCheckOne(it, k), c = card(k), h = c.querySelector(".hint");
+      s[k] = ok ? "ok" : "bad"; c.className = "nbq " + s[k];
+      if (cells) $$("td input[data-nk]", c).forEach((x, i) => { x.classList.toggle("ok", !!cells[i]); x.classList.toggle("bad", !cells[i]); });
+      let hint = ""; if (!ok) { if (!has) hint = K("Әлі бос.", "Пока пусто."); else if (it.kind === "write" && it.ans) { const f = String(it.sample || ""); hint = K("Тағы ойлан. Кеңес:", "Подумай ещё. Подсказка:") + " " + (f.length > 3 ? f.slice(0, Math.min(3, Math.ceil(f.length / 3))) + "…" : "…"); } else if (it.kind === "table") hint = K("Қызыл ұяшықтарды түзет.", "Исправь красные клетки."); else hint = K("Тағы бір-екі сөз қос.", "Добавь ещё пару слов."); }
+      h.hidden = ok; h.textContent = hint; all = all && ok; });
+    save(); nbUpd(); const f = $("#nbFb");
+    if (all) { f.className = "fb show ok"; f.textContent = K("Дәптердегі жұмыс орындалды! Жарайсың!", "Работа в тетради выполнена! Молодец!"); markDone("nb"); confetti(); sfx.ok(); }
+    else { f.className = "fb show no"; f.textContent = K("Кейбір тапсырмаларды түзет: қызыл жиекті қара.", "Исправь некоторые задания: смотри красную рамку."); sfx.no(); }
+  };
+  const sendB = $("#nbSend2");
+  if (sendB) sendB.onclick = () => { const f = $("#nbFb"), m = (t, ok) => { f.className = "fb show " + (ok ? "ok" : "no"); f.textContent = t; };
+    m(K("Жіберілуде…", "Отправляю…"), true); sendB.disabled = true;
+    nbImage().then(img => { const fn = liveSend(); if (!fn) throw new Error("no"); return fn({img, txt: nbText(), pg: 1}); })
+      .then(() => m(K("Дәптер мұғалімге жіберілді ✅", "Тетрадь отправлена учителю ✅"), true), () => m(K("Жіберілмеді. Қайта басып көр.", "Не отправилось. Нажми ещё раз."), false))
+      .then(() => { sendB.disabled = false; }); };
+  const dl = $("#nbDl2");
+  if (dl) dl.onclick = () => nbImage().then(img => { const a = document.createElement("a"); a.href = img; a.download = `${D.id}-${K("dapter", "tetrad")}.jpg`; document.body.appendChild(a); a.click(); a.remove(); });
+  $("#nbFree").onclick = openNB;
+  box.__solve = () => { NBI.forEach((it, k) => { const c = card(k);
+      if (it.kind === "write") { const x = c.querySelector("[data-nk]"); x.value = it.sample || K("Бүгін мен жаңа нәрсе үйрендім, бәрі түсінікті болды.", "Сегодня я узнал(а) много нового, всё понятно."); x.dispatchEvent(new Event("input")); }
+      else if (it.kind === "table") $$("td input[data-nk]", c).forEach((x, i) => { x.value = it.rows[i][1]; x.dispatchEvent(new Event("input")); });
+      else c.querySelector(".pad").__draw(); }); $("#nbCk").click(); return NBI.every((_, k) => s[k] === "ok"); };
+  nbUpd();
+};
+
+/* ============ ПРАКТИЧЕСКАЯ РАБОТА (повторный урок темы) ============ */
+RENDER.prac = () => {
+  const P = PRAC, a = st.pra || {}, ck = st.prc || {};
+  return teachBox("prac") + bot(K("Бүгін — практикум! Қадамдарды ретімен орында, нәтижені жаз, соңында өзіңді тексер.", "Сегодня практикум! Выполняй шаги по порядку, записывай результат, а в конце проверь себя.")) + `
+<div class="prc">
+ <div class="prch"><span class="prci">🛠️</span><div><small>${K("Практикалық жұмыс", "Практическая работа")} · ${K("жұппен", "в парах")}</small><h2>${esc(P.task)}</h2>
+ <span class="chip">💻 ${esc(P.tool)}</span> <span class="chip">🎯 ${K("Нәтиже", "Результат")}: ${esc(P.res)}</span></div></div>
+ <div class="nbbar prbar"><span id="prCnt">0 / ${P.steps.length}</span><i><b id="prBar"></b></i></div>
+ <ol class="prs" id="prs">${P.steps.map((s, i) => `<li class="pst" data-ps="${i}"><span class="pn">${i + 1}</span><div class="pb"><p>${esc(s[0])}</p>${s[1] ? `<label class="pq">${esc(s[1])}<textarea rows="2" data-pa="${i}" placeholder="${K("Осында жаз…", "Напиши здесь…")}">${esc(a[i] || "")}</textarea></label>` : ""}
+  <label class="pdone"><input type="checkbox" data-pc="${i}" ${ck["s" + i] ? "checked" : ""}> ${K("Орындадым", "Сделано")}</label></div></li>`).join("")}</ol>
+ <div class="prk"><b>✅ ${K("Өзіңді тексер", "Проверь себя")}</b>${P.crit.map((c, i) => `<label><input type="checkbox" data-pkc="${i}" ${ck["k" + i] ? "checked" : ""}> ${esc(c)}</label>`).join("")}</div>
+ <div class="prb"><b>⭐ ${K("Бонус тапсырма", "Задание со звёздочкой")}</b><p>${esc(P.bonus)}</p><label><input type="checkbox" data-pb ${ck.b ? "checked" : ""}> ${K("Бонусты орындадым", "Сделал(а) бонус")}</label></div>
+ <div class="smp tonly"><b>👩‍🏫 ${K("Тапсыратын нәтиже", "Что сдают")}:</b> ${esc(P.res)}</div>
+ <div class="row"><button class="btn o" id="prGo">📤 ${K("Жұмысты тапсыру", "Сдать работу")}</button></div>
+ <div class="fb" id="prFb"></div>
+</div>` + navBtns();
+};
+function prUpd(){
+  const P = PRAC, ck = st.prc || {}, a = st.pra || {};
+  let n = 0;
+  P.steps.forEach((s, i) => { const ok = !!ck["s" + i] && (!s[1] || String(a[i] || "").trim().length >= 2); const li = $(`[data-ps="${i}"]`); if (li) li.classList.toggle("ok", ok); if (ok) n++; });
+  const c = $("#prCnt"), b = $("#prBar"); if (c) c.textContent = `${n} / ${P.steps.length}`; if (b) b.style.width = (n / P.steps.length * 100) + "%";
+  return n;
+}
+BIND.prac = () => {
+  const P = PRAC, box = $(".prc"); st.prc = st.prc || {}; st.pra = st.pra || {};
+  $$("[data-pa]").forEach(t => t.oninput = () => { st.pra[t.dataset.pa] = t.value.slice(0, 600); save(); prUpd(); });
+  $$("[data-pc]").forEach(x => x.onchange = () => { st.prc["s" + x.dataset.pc] = x.checked ? 1 : 0; save(); if (x.checked) sfx.ok && sfx.ok(); prUpd(); });
+  $$("[data-pkc]").forEach(x => x.onchange = () => { st.prc["k" + x.dataset.pkc] = x.checked ? 1 : 0; save(); });
+  const pb = $("[data-pb]"); pb.onchange = () => { st.prc.b = pb.checked ? 1 : 0; if (pb.checked) st.bonus.prac = 1; else delete st.bonus.prac; save(); };
+  prUpd();
+  $("#prGo").onclick = () => {
+    const n = prUpd(), fb = $("#prFb");
+    const miss = P.steps.map((s, i) => i).filter(i => !$(`[data-ps="${i}"]`).classList.contains("ok"));
+    const kc = P.crit.filter((c, i) => !st.prc["k" + i]).length;
+    if (miss.length) { fb.className = "fb show no"; fb.innerHTML = K(`Әлі орындалмаған қадамдар: ${miss.map(i => i + 1).join(", ")}. Қадамды орындап, сұраққа жауап жаз да «Орындадым» белгіле.`, `Ещё не готовы шаги: ${miss.map(i => i + 1).join(", ")}. Выполни шаг, ответь на вопрос и отметь «Сделано».`); sfx.no(); const el = $(`[data-ps="${miss[0]}"]`); el && el.scrollIntoView && el.scrollIntoView({behavior: "smooth", block: "center"}); return; }
+    if (kc) { fb.className = "fb show no"; fb.innerHTML = K("Енді өзіңді тексер: барлық критерийлерді белгіле. Бірі орындалмаса — түзетіп ал.", "Теперь проверь себя: отметь все критерии. Если что-то не так — исправь."); return; }
+    st.pracOk = 1; save(); markDone("prac"); confetti(); sfx.ok && sfx.ok();
+    fb.className = "fb show ok"; fb.innerHTML = K(`Тамаша! Жұмыс тапсырылды: ${n} қадам. Нәтижеңді мұғалімге көрсет.`, `Отлично! Работа сдана: ${n} шагов. Покажи результат учителю.`);
+  };
+  box.__solve = () => { P.steps.forEach((s, i) => { st.prc["s" + i] = 1; if (s[1]) st.pra[i] = "готово"; }); P.crit.forEach((c, i) => st.prc["k" + i] = 1); save(); go(CUR); $("#prGo").click(); return !!st.pracOk; };
+};
 /* ============ 8. РЕФЛЕКСИЯ + отчёт учителю ============ */
 const LIGHT = [["#2b9a3e", K("Бәрін түсіндім, досыма да түсіндіре аламын!", "Всё понял(а), могу объяснить другу!")], ["#ffd43b", K("Түсіндім, бірақ сұрағым бар.", "Понял(а), но есть вопросы.")], ["#e03131", K("Қиын болды, көмек керек.", "Было трудно, нужна помощь.")]];
 RENDER.reflect = () => teachBox("reflect") + bot(K("Сабақ қалай өтті? Бағдаршамнан түсіңді таңда.", "Как прошёл урок? Выбери цвет светофора."), "D") +
@@ -902,7 +1179,7 @@ function report(){
   if (!name) { m.textContent = K("Алдымен аты-жөніңді жаз.", "Сначала впиши имя и фамилию."); $("#nm").focus(); return; }
   st.cls = cls; save();
   const nM = Object.keys(st.stars).length, nT = Object.keys(st.tdone).length;
-  const lines = [`${K("Тренажёр", "Тренажёр")}: ${nM}/${D.missions.length} (★ ${Object.values(st.stars).reduce((a, b) => a + b, 0)})`, `${K("Топтық тапсырмалар", "Групповые задания")}: ${nT}/${D.tasks.length}`, `${K("Сұрыптау", "Разминка")}: ${wSort || (st.sortOk ? D.match.length : 0)}/${D.match.length}`, `${K("Тест", "Тест")}: ${st.quiz != null ? st.quiz : "—"}/${D.quiz.length}`, `${K("Бонус", "Бонус")}: ${Object.keys(st.bonus).length}/2`, `${K("Тиындар", "Монеты")}: ${coins()} 🪙`, `${K("Өзін бағалау", "Самооценка")}: ${st.light != null ? LIGHT[st.light][1] : "—"}`, `${K("Уақыты", "Время")}: ${Math.max(1, Math.round((Date.now() - T0) / 60000))} ${U.min}`];
+  const lines = [`${K("Тренажёр", "Тренажёр")}: ${nM}/${D.missions.length} (★ ${Object.values(st.stars).reduce((a, b) => a + b, 0)})`, `${K("Топтық тапсырмалар", "Групповые задания")}: ${nT}/${D.tasks.length}`, ...(PRAC ? [`${K("Практикалық жұмыс", "Практическая работа")}: ${st.pracOk ? K("тапсырылды", "сдана") : "—"}`] : []), `${K("Сұрыптау", "Разминка")}: ${wSort || (st.sortOk ? D.match.length : 0)}/${D.match.length}`, `${K("Тест", "Тест")}: ${st.quiz != null ? st.quiz : "—"}/${D.quiz.length}`, `${K("Бонус", "Бонус")}: ${Object.keys(st.bonus).length}/2`, `${K("Тиындар", "Монеты")}: ${coins()} 🪙`, `${K("Өзін бағалау", "Самооценка")}: ${st.light != null ? LIGHT[st.light][1] : "—"}`, `${K("Уақыты", "Время")}: ${Math.max(1, Math.round((Date.now() - T0) / 60000))} ${U.min}`];
   const lesson = `${D.subj} ${D.grade}, №${D.nr}: ${D.title}`;
   const text = `${name}, ${cls}\n${K("Сабақ", "Урок")}: ${lesson}\n${lines.join("\n")}`;
   out.innerHTML = ""; const pre = document.createElement("pre"); pre.textContent = text; out.appendChild(pre);
@@ -976,10 +1253,10 @@ $("#gloBtn").onclick = e => {
   popEl.innerHTML = `<b style="font-size:16px">📖 ${U.gloss}</b>` + GLOSS.map(g => `<p style="margin:6px 0"><b>${esc(g[0])}</b> — ${g[1]}</p>`).join("");
   document.body.appendChild(popEl);
 };
-window.__l5 = {go, openLevel, get LV(){ return LV; }, st, won};
-window.__mis = {get MIS(){ return MIS(); }, get md(){ return st.stars; }, go: i => { if (CUR !== 4) go(4); openLevel(i); }};
+window.__l5 = {go, openLevel, get LV(){ return LV; }, st, won, STAGES};
+window.__mis = {get MIS(){ return MIS(); }, get md(){ return st.stars; }, go: i => { const pi = STAGES.findIndex(x => x.id === "play"); if (CUR !== pi) go(pi); openLevel(i); }};
 if (liveHook()) { const hb = $("#helpBtn"); hb.hidden = false; hb.classList.toggle("on", !!st.help); hb.onclick = () => { st.help = !st.help; hb.classList.toggle("on", st.help); save(); sfx.click(); }; }
-$("#petChip").onclick = petPicker; $("#nbBtn").onclick = openNB;
+$("#petChip").onclick = petPicker; $("#nbBtn").onclick = () => go(STAGES.findIndex(x => x.id === "nb"));
 document.addEventListener("keydown", e => { if (e.key === "Escape") { const o = $(".ov"); if (o) o.remove(); } });
 refreshPets(); updBat(); updCoins(); go(st.cur || 0);
 })();

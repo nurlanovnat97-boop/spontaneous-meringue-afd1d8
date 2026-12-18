@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Урок</title><link rel="stylesheet" href="site.css">
+<title>Урок</title><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="assess.css"><script src="assess.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head><body>
 <header class="top"><b id="sn">Интерактивные уроки</b><span class="pill" id="who"></span><span class="sp"></span>
  <a href="admin.html" id="adm" class="hide">Учителя</a><a href="book.html" target="_blank">Книга уроков</a><button class="ghost" id="pwb">Сменить пароль</button><button class="ghost" id="out">Выйти</button></header>
@@ -21,13 +21,107 @@
    <div style="flex:0"><button class="red" id="end">Закончить урок</button></div><div style="flex:0"><button class="gray" id="back">Новый урок</button></div></div>
   <h2 style="margin-top:20px">Рейтинг класса <span class="pill" id="n">0</span> <span class="pill" id="hn"></span></h2>
   <table><thead><tr><th>#</th><th>Ученик</th><th>Этап</th><th>Миссии</th><th>Задания</th><th>Тест</th><th>Монеты</th><th></th></tr></thead><tbody id="rt"></tbody></table></div>
- <div class="card"><h2>Мои уроки</h2><table><thead><tr><th>Дата</th><th>Урок</th><th>Класс</th><th>Код</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
+ <div class="card" id="asStart"><h1>СОР и СОЧ онлайн</h1>
+  <p class="mut" style="margin-top:-6px">Ученики пишут работу по коду, сайт проверяет её сам. Открытые задания проверяешь ты, потом скачиваешь отчёт в PDF.</p>
+  <div class="row"><div><label>Предмет и класс</label><select id="acs"></select></div><div><label>Работа</label><select id="aw"></select></div></div>
+  <p class="mut" id="ainfo"></p>
+  <div class="row" style="margin-top:6px"><div style="flex:0"><button id="ago">▶ Начать онлайн</button></div>
+   <div style="flex:0"><button class="gray" id="akey" type="button">Ключ и дескрипторы</button></div>
+   <div style="flex:0"><button class="gray" id="asheet" type="button">Бумажный вариант</button></div></div>
+  <div class="msg" id="am"></div></div>
+ <div class="card hide" id="asLive">
+  <div class="row" style="align-items:center"><div><p class="mut" style="margin:0">Код работы для учеников</p><div class="code" id="acode"></div>
+   <p class="big" style="margin:8px 0 0">Ученики открывают <b id="ajl"></b> и вводят код.</p><p class="mut" id="alt"></p></div>
+   <div style="flex:0" id="aqr"></div></div>
+  <div class="row" style="margin-top:10px"><div style="flex:0"><button class="gray" id="acp">Скопировать ссылку</button></div>
+   <div style="flex:0"><button class="red" id="aend">Закончить работу</button></div>
+   <div style="flex:0"><button class="green" id="apdf">📄 Отчёт PDF</button></div>
+   <div style="flex:0"><button class="gray" id="aback">Назад</button></div></div>
+  <p class="msg" id="apm"></p>
+  <h2 style="margin-top:16px">Результаты <span class="pill" id="an">0</span> <span class="pill" id="adn"></span> <span class="pill" id="aun"></span></h2>
+  <table><thead><tr><th>#</th><th>Ученик</th><th>Статус</th><th>Авто</th><th>Открытые</th><th>Итого</th><th>%</th><th></th></tr></thead><tbody id="art"></tbody></table></div>
+ <div class="card"><h2>Мои уроки и работы</h2><table><thead><tr><th>Дата</th><th>Урок</th><th>Класс</th><th>Код</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
  </div>
 </main>
+<div id="printArea"></div>
 <script type="module">
 import {ready,notReady,auth,db,checkAdmin,onAuthStateChanged,signOut,updatePassword,doc,getDoc,setDoc,updateDoc,collection,query,where,onSnapshot,serverTimestamp,$,esc,errRu,SCHOOL_NAME} from "./fb.js";
 const STAGES=["Начало","Привет","Разминка","Теория","Миссии","Физминутка","Группа","Тест","Рефлексия","Дом. задание"];
 let C=[],me=null,prof=null,unsub=null,curCode=null;
+// ---- СОР / СОЧ ----
+let AI=[],asUnsub=null,asSessUnsub=null,asCode=null,asQ=null,asK=null,asSess=null,asRows=[];
+const loadJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error("нет файла "+u);return r.json()});
+function fillAC(){$("acs").innerHTML=AI.map((c,i)=>`<option value="${i}">${esc(c.subj)} · ${esc(c.grade)}</option>`).join("");fillAW()}
+function fillAW(){const c=AI[+$("acs").value];if(!c)return;$("aw").innerHTML=c.items.map((it,i)=>`<option value="${i}">${esc(it.title)}${it.kind==="sor"?" · "+esc(it.sec):""}</option>`).join("");aInfo()}
+function curA(){const c=AI[+$("acs").value];return c&&c.items[+$("aw").value]}
+function aInfo(){const it=curA();if(!it)return;$("ainfo").textContent=`${it.sec} · ${it.time} мин · максимум ${it.max} баллов`}
+async function getQK(it){return [await loadJ("assess/"+it.id+".json"),await loadJ("assess/"+it.key+".json")]}
+function showHtml(html,title){const o=document.createElement("div");o.className="ovl";
+ o.innerHTML=`<div class="card asv"><div class="row" style="align-items:center"><h2 style="margin:0">${esc(title)}</h2><div style="flex:0"><button data-p>🖨 Печать</button></div><div style="flex:0"><button class="gray" data-x>Закрыть</button></div></div><div class="asb">${html}</div></div>`;
+ document.body.appendChild(o);o.onclick=e=>{if(e.target===o||e.target.closest("[data-x]"))o.remove();if(e.target.closest("[data-p]"))printHtml(html)};}
+function printHtml(html){$("printArea").innerHTML=html;window.print()}
+async function aStart(){const it=curA(),c=AI[+$("acs").value];$("ago").disabled=true;$("am").className="msg";$("am").textContent="Создаю работу…";
+ for(let t=0;t<5;t++){const k=code6();const ref=doc(db,"sessions",k);
+  try{const ex=await getDoc(ref);if(ex.exists())continue;
+   await setDoc(ref,{teacher:me.uid,teacherName:prof.name||me.email,kind:"as",aid:it.id,akey:it.key,lesson:"",title:it.title,course:c.course,subj:c.subj,group:c.grade,open:true,grades:{},created:serverTimestamp()});
+   $("am").textContent="";$("ago").disabled=false;openAsLive(k);return}catch(e){$("am").className="msg bad";$("am").textContent=errRu(e);$("ago").disabled=false;return}}
+ $("ago").disabled=false}
+async function openAsLive(k){if(unsub){unsub();unsub=null}$("live").classList.add("hide");$("startCard").classList.remove("hide");
+ asCode=k;$("asLive").classList.remove("hide");$("asStart").classList.add("hide");$("acode").textContent=k;$("apm").textContent="";
+ const url=joinUrl(k);$("ajl").textContent=new URL("join.html",location.href).host+"/join.html";$("aqr").innerHTML="";try{new QRCode($("aqr"),{text:url,width:170,height:170})}catch(e){}
+ const s0=await getDoc(doc(db,"sessions",k));asSess=s0.data()||{};
+ try{const all=await loadJ("assess/index.json");let key=asSess.akey;if(!key)for(const c of all)for(const it of c.items)if(it.id===asSess.aid)key=it.key;
+  asQ=await loadJ("assess/"+asSess.aid+".json");asK=await loadJ("assess/"+key+".json")}catch(e){$("apm").className="msg bad";$("apm").textContent=String(e.message||e);return}
+ $("alt").textContent=`${asSess.subj||""} · ${asSess.group||""} · ${asQ.title} · ${asQ.sec||""}`;
+ if(asSessUnsub)asSessUnsub();asSessUnsub=onSnapshot(doc(db,"sessions",k),d=>{asSess=d.data()||{};$("aend").disabled=!asSess.open;$("aend").textContent=asSess.open?"Закончить работу":"Работа закончена";drawAs()});
+ if(asUnsub)asUnsub();asUnsub=onSnapshot(collection(db,"sessions",k,"students"),snap=>{asRows=snap.docs.map(d=>({id:d.id,...d.data()}));drawAs()},e=>{$("art").innerHTML='<tr><td colspan="8" class="msg bad">'+esc(errRu(e))+'</td></tr>'});}
+function rowsGraded(){const G=(asSess&&asSess.grades)||{};const by={};
+ for(const r of asRows){const k=String(r.name||"").trim().toLowerCase().replace(/\s+/g," ");const o=by[k];
+  if(!o||(!o.done&&r.done)||(!!o.done===!!r.done&&(r.prog||0)>(o.prog||0)))by[k]=r}
+ return Object.values(by).map(r=>({...r,g:AS.grade(asQ,asK,r.ans,G[r.id]||{})})).sort((a,b)=>(a.name||"").localeCompare(b.name||"","ru"))}
+function drawAs(){if(!asQ||!asK)return;const R=rowsGraded();const op=asK.tasks.filter(t=>t.type==="open");
+ $("an").textContent=R.length+" уч.";$("adn").textContent="сдали: "+R.filter(r=>r.done).length;const un=R.filter(r=>r.g.unchecked).length;$("aun").textContent=un&&op.length?"не проверено: "+un:"";
+ $("art").innerHTML=R.map((r,i)=>{const p=r.g.max?Math.round(100*r.g.total/r.g.max):0;
+  return `<tr><td>${i+1}</td><td><b>${esc(r.name)}</b></td><td>${r.done?'<span class="pill ok">сдал ✓</span>':`пишет · ${r.prog||0}/${r.of||"?"}`}</td><td>${r.g.auto}</td>
+  <td>${op.length?(r.g.unchecked?`<span class="pill off">проверить</span>`:r.g.open):"—"}</td><td><b>${r.g.total}</b> / ${r.g.max}</td><td>${p}</td><td><button class="gray sm" data-sa="${esc(r.id)}">Ответы</button></td></tr>`}).join("")||'<tr><td colspan="8" class="mut">Ждём учеников…</td></tr>';
+ $("art").querySelectorAll("[data-sa]").forEach(b=>b.onclick=()=>showAns(b.dataset.sa));}
+function ansText(t,a){if(a==null)return "—";
+ if(t.type==="choice")return t.parts.map((p,j)=>`${j+1}) ${a[j]==null?"—":p.opts[a[j]]}`).join("; ");
+ if(t.type==="match")return t.left.map((l,j)=>`${j+1} → ${a[j]==null?"—":t.right[a[j]]}`).join("; ");
+ if(t.type==="sort")return t.items.map((x,j)=>`${x} → ${a[j]==null?"—":t.bins[a[j]]}`).join("; ");
+ if(t.type==="multi")return (a||[]).map(i=>t.opts[i]).join("; ")||"—";
+ if(t.type==="order")return ((a&&a.o)||[]).map(i=>t.items[i]).join(" → ")||"—";
+ return String(a)}
+function showAns(sid){const r=rowsGraded().find(x=>x.id===sid);if(!r)return;const G=((asSess.grades||{})[sid])||{};
+ const o=document.createElement("div");o.className="ovl";
+ o.innerHTML=`<div class="card asv"><div class="row" style="align-items:center"><h2 style="margin:0">${esc(r.name)} · ${r.g.total}/${r.g.max}</h2><div style="flex:0"><button class="gray" data-x>Закрыть</button></div></div>
+ ${asQ.tasks.map((t,i)=>{const k=asK.tasks[i],p=r.g.per[i],cls=p==null?"":p===k.pts?"ok":p>0?"part":"no";
+  if(t.type==="open")return `<div class="as-ans"><span class="r ${cls}">${p==null?"не проверено":p+" / "+k.pts}</span><b>Задание ${t.n}.</b> ${esc(t.text)}<pre>${esc((r.ans||{})["t"+t.n]||"— нет ответа —")}</pre>
+   <p class="mut">${esc(k.hint||"")}</p>${k.desc.map((d,j)=>`<label><input type="checkbox" data-o="${t.n}" data-p="${d[1]}" ${G["t"+t.n]!=null&&(G["d"+t.n]||[]).includes(j)?"checked":""} data-j="${j}"> ${esc(d[0])} — ${d[1]} б.</label>`).join("")}
+   <button class="sm" data-save="${t.n}">Сохранить баллы</button></div>`;
+  return `<div class="as-ans"><span class="r ${cls}">${p} / ${k.pts}</span><b>Задание ${t.n}.</b> ${esc(t.q||t.text)}<br><span class="mut">${esc(ansText(t,(r.ans||{})["t"+t.n]))}</span></div>`}).join("")}</div>`;
+ document.body.appendChild(o);
+ o.onclick=async e=>{if(e.target===o||e.target.closest("[data-x]")){o.remove();return}
+  const b=e.target.closest("[data-save]");if(!b)return;const n=b.dataset.save;const ch=[...o.querySelectorAll(`input[data-o="${n}"]`)];
+  const pts=ch.filter(c=>c.checked).reduce((s,c)=>s+(+c.dataset.p),0),ds=ch.filter(c=>c.checked).map(c=>+c.dataset.j);
+  b.disabled=true;try{await updateDoc(doc(db,"sessions",asCode),{["grades."+sid+".t"+n]:pts,["grades."+sid+".d"+n]:ds});b.textContent="Сохранено ✓ ("+pts+" б.)"}catch(er){alert(errRu(er))}b.disabled=false;
+  const sp=b.parentNode.querySelector(".r");if(sp){sp.textContent=pts+" / "+asK.tasks.find(x=>String(x.n)===n).pts}}}
+function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>no(new Error("load "+u));setTimeout(()=>no(new Error("timeout "+u)),25000);document.head.appendChild(s)})}
+const b64=buf=>{const a=new Uint8Array(buf);let s="";for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
+let PDFLIB=null;
+function loadPdfLib(){if(!PDFLIB)PDFLIB=(async()=>{if(!(window.jspdf&&window.jspdf.jsPDF))await loadScript("vendor/jspdf.umd.min.js");
+  if(!window.jspdf.jsPDF.API.autoTable)await loadScript("vendor/jspdf.plugin.autotable.min.js");
+  const [r,b]=await Promise.all(["vendor/DejaVuSansCondensed.ttf","vendor/DejaVuSansCondensed-Bold.ttf"].map(u=>fetch(u).then(x=>{if(!x.ok)throw new Error(u);return x.arrayBuffer()})));
+  return {jsPDF:window.jspdf.jsPDF,fonts:{r:b64(r),b:b64(b)}}})().catch(e=>{PDFLIB=null;throw e});return PDFLIB}
+async function asPdf(){if(!asQ)return;const R=rowsGraded();if(!R.length){$("apm").className="msg bad";$("apm").textContent="Пока никто не писал работу.";return}
+ const dt=asSess.created&&asSess.created.seconds?new Date(asSess.created.seconds*1000):new Date();
+ const info={school:SCHOOL_NAME,teacher:prof.name||"",group:asSess.group,date:dt.toLocaleDateString("ru-RU")};
+ const fname=(asQ.title+" "+(asSess.subj||"")+" "+(asSess.group||"")+" "+info.date).replace(/[\\/:*?"<>|№]+/g,"").replace(/\s+/g,"_")+".pdf";
+ $("apdf").disabled=true;$("apm").className="msg";$("apm").textContent="Готовлю PDF…";
+ try{const P=await loadPdfLib();const pdf=AS.reportPdf(P.jsPDF,P.fonts,asQ,asK,R,info);pdf.save(fname);
+  $("apm").className="msg ok";$("apm").textContent="Отчёт скачан: "+fname}
+ catch(e){$("apm").className="msg";$("apm").textContent="Открываю печать: выбери «Сохранить как PDF».";printHtml(AS.reportHtml(asQ,asK,R,info))}
+ $("apdf").disabled=false}
 const joinUrl=c=>new URL("join.html?c="+c,location.href).href;
 function code6(){const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="";const r=crypto.getRandomValues(new Uint32Array(6));for(const x of r)s+=a[x%a.length];return s}
 function fillCourses(){$("cs").innerHTML=C.map((c,i)=>`<option value="${i}">${esc(c.subj)}</option>`).join("");fillLessons()}
@@ -40,7 +134,7 @@ async function start(){const c=C[+$("cs").value],u=c.units.find(x=>x.ch===$("ls"
    await setDoc(ref,{teacher:me.uid,teacherName:prof.name||me.email,lesson:u.ch,title:u.topic,course:c.id,subj:c.subj,group:$("gr").value,open:true,created:serverTimestamp()});
    $("sm").textContent="";$("go").disabled=false;openLive(k);return}catch(e){$("sm").className="msg bad";$("sm").textContent=errRu(e);$("go").disabled=false;return}}
  $("go").disabled=false}
-function openLive(k){curCode=k;$("live").classList.remove("hide");$("startCard").classList.add("hide");$("code").textContent=k;
+function openLive(k){if(asUnsub){asUnsub();asUnsub=null}$("asLive").classList.add("hide");$("asStart").classList.remove("hide");curCode=k;$("live").classList.remove("hide");$("startCard").classList.add("hide");$("code").textContent=k;
  const url=joinUrl(k);$("jl").textContent=new URL("join.html",location.href).host+"/join.html";$("qr").innerHTML="";
  try{new QRCode($("qr"),{text:url,width:170,height:170})}catch(e){}
  getDoc(doc(db,"sessions",k)).then(s=>{const d=s.data()||{};$("lt").textContent=(d.subj||"")+" · "+(d.group||"")+" · "+(d.title||"");$("end").disabled=!d.open;$("end").textContent=d.open?"Закончить урок":"Урок закончен"});
@@ -48,7 +142,7 @@ function openLive(k){curCode=k;$("live").classList.remove("hide");$("startCard")
  unsub=onSnapshot(collection(db,"sessions",k,"students"),snap=>{
   const r=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.coins||0)-(a.coins||0)||(a.name||"").localeCompare(b.name||""));
   $("n").textContent=r.length+" уч.";const h=r.filter(x=>x.help).length;$("hn").textContent=h?"✋ "+h+" просят помощи":"";
-  $("rt").innerHTML=r.map((s,i)=>`<tr class="${s.help?"help":""}"><td>${i<3?["🥇","🥈","🥉"][i]:i+1}</td><td>${s.pet?`<span class="petc" title="${esc(s.petName||"")}">${esc(s.pet)}</span>`:""}<b>${esc(s.name)}</b>${s.petName?`<br><small class="mut">${esc(s.petName)} · ур. ${+s.plv||1}</small>`:""}</td><td>${esc(STAGES[s.stage]||"—")}</td>
+  $("rt").innerHTML=r.map((s,i)=>`<tr class="${s.help?"help":""}"><td>${i<3?["🥇","🥈","🥉"][i]:i+1}</td><td>${s.pet?`<span class="petc" title="${esc(s.petName||"")}">${esc(s.pet)}</span>`:""}<b>${esc(s.name)}</b>${s.petName?`<br><small class="mut">${esc(s.petName)} · ур. ${+s.plv||1}</small>`:""}</td><td>${esc(s.sn||STAGES[s.stage]||"—")}</td>
    <td><div class="bar"><i style="width:${s.of?Math.round(100*(s.levels||0)/s.of):0}%"></i></div>${s.levels||0}/${s.of||"?"} · ⭐${s.stars||0}</td>
    <td>${s.tasks||0}</td><td>${s.quiz==null?"—":s.quiz+"/"+(s.qof||"?")}</td><td><b>${s.coins||0}</b> 🪙</td><td>${s.help?'<span class="hand">✋</span>':""}${s.nb?` <button class="gray sm" data-nb="${esc(s.id)}">📓 Тетрадь</button>`:""}</td></tr>`).join("")||'<tr><td colspan="8" class="mut">Ждём учеников…</td></tr>';
    const byId={};r.forEach(x=>byId[x.id]=x);
@@ -61,8 +155,9 @@ function showNb(s){if(!s||!s.nb)return;const o=document.createElement("div");o.c
  document.body.appendChild(o);o.onclick=e=>{if(e.target===o||e.target.closest("[data-x]"))o.remove()};}
 function history(){onSnapshot(query(collection(db,"sessions"),where("teacher","==",me.uid)),snap=>{
  const r=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((b.created&&b.created.seconds)||9e9)-((a.created&&a.created.seconds)||9e9)).slice(0,30);
- $("hist").innerHTML=r.map(s=>`<tr><td>${s.created?new Date(s.created.seconds*1000).toLocaleString("ru-RU",{dateStyle:"short",timeStyle:"short"}):""}</td><td>${esc(s.subj)} · ${esc(s.title)}</td><td>${esc(s.group)}</td><td><b>${s.id}</b> ${s.open?'<span class="pill ok">идёт</span>':""}</td><td><button class="gray" data-k="${s.id}">Открыть</button></td></tr>`).join("")||'<tr><td colspan="5" class="mut">Пока нет.</td></tr>';
- $("hist").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{openLive(b.dataset.k);scrollTo(0,0)});})}
+ $("hist").innerHTML=r.map(s=>`<tr><td>${s.created?new Date(s.created.seconds*1000).toLocaleString("ru-RU",{dateStyle:"short",timeStyle:"short"}):""}</td><td>${s.kind==="as"?'<span class="pill">📝</span> ':""}${esc(s.subj)} · ${esc(s.title)}</td><td>${esc(s.group)}</td><td><b>${s.id}</b> ${s.open?'<span class="pill ok">идёт</span>':""}</td><td><button class="gray" data-k="${s.id}">Открыть</button></td></tr>`).join("")||'<tr><td colspan="5" class="mut">Пока нет.</td></tr>';
+ const kinds={};r.forEach(x=>kinds[x.id]=x.kind);
+ $("hist").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{kinds[b.dataset.k]==="as"?openAsLive(b.dataset.k):openLive(b.dataset.k);scrollTo(0,0)});})}
 if(!ready){notReady();} else {
  $("sn").textContent=SCHOOL_NAME;$("out").onclick=()=>signOut(auth).then(()=>location.href="index.html");
  onAuthStateChanged(auth,async u=>{
@@ -72,10 +167,18 @@ if(!ready){notReady();} else {
   if(!prof||!prof.active){$("blocked").classList.remove("hide");return}
   $("who").textContent=prof.name||u.email;$("app").classList.remove("hide");
   C=await fetch("courses.json").then(r=>r.json());fillCourses();history();
+  try{AI=await loadJ("assess/index.json");fillAC()}catch(e){$("asStart").classList.add("hide")}
   const k=new URLSearchParams(location.search).get("live");if(k)openLive(k);
  });
  $("pwb").onclick=async()=>{const p=prompt("Новый пароль (от 6 символов):");if(!p)return;
   try{await updatePassword(auth.currentUser,p);alert("Пароль изменён.");}catch(e){alert(errRu(e));}};
+ $("acs").onchange=fillAW;$("aw").onchange=aInfo;$("ago").onclick=aStart;
+ $("akey").onclick=async()=>{const it=curA();try{const [Q,K]=await getQK(it);showHtml(AS.keyHtml(Q,K),it.title+": ключ и дескрипторы")}catch(e){alert(e.message||e)}};
+ $("asheet").onclick=async()=>{const it=curA();try{const [Q]=await getQK(it);showHtml(AS.sheetHtml(Q),it.title+": бумажный вариант")}catch(e){alert(e.message||e)}};
+ $("acp").onclick=()=>{navigator.clipboard.writeText(joinUrl(asCode)).then(()=>{$("acp").textContent="Скопировано ✓"})};
+ $("aend").onclick=async()=>{if(!confirm("Закончить работу? Ученики больше не смогут менять ответы."))return;await updateDoc(doc(db,"sessions",asCode),{open:false}).catch(e=>alert(errRu(e)))};
+ $("aback").onclick=()=>{if(asUnsub)asUnsub();if(asSessUnsub)asSessUnsub();asUnsub=asSessUnsub=null;$("asLive").classList.add("hide");$("asStart").classList.remove("hide")};
+ $("apdf").onclick=asPdf;
  $("cs").onchange=fillLessons;$("ls").onchange=pv;$("go").onclick=start;
  $("cp").onclick=()=>{navigator.clipboard.writeText(joinUrl(curCode)).then(()=>{$("cp").textContent="Скопировано ✓"})};
  $("end").onclick=async()=>{if(!confirm("Закончить урок? Новые ученики не смогут войти."))return;await updateDoc(doc(db,"sessions",curCode),{open:false}).catch(e=>alert(errRu(e)));$("end").disabled=true;$("end").textContent="Урок закончен"};

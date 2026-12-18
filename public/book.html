@@ -155,9 +155,6 @@ body.inpanel #panel{display:block}body.inpanel #cover,body.inpanel #book{display
  <span class="lg"><i>📘</i><span data-i="brand">Книга уроков</span></span>
  <nav id="tabs" aria-label="Разделы">
   <a href="#toc" data-tab="book">📚 <span data-i="t_book">Книга</span></a>
-  <a href="#cat" data-tab="cat">🎮 <span data-i="t_cat">Каталог</span></a>
-  <a href="#vid" data-tab="vid">🎬 <span data-i="t_vid">Видеоуроки</span></a>
-  <a href="#robo" data-tab="robo">🛠️ <span data-i="t_robo">Робоинструкции</span></a>
   <a href="#links" data-tab="links">🔗 <span data-i="t_links">Ссылки</span></a>
  </nav>
  <button class="tbb" id="thb" aria-label="Тема" title="Тема">🌓</button>
@@ -255,6 +252,7 @@ function turn(el,dir,swap){
 function show(){
  const h=location.hash.slice(1);
  if(!C.length)return;
+ if(['cat','vid','robo'].includes(h)){location.replace('#toc');return}
  document.body.classList.toggle('inpanel',PANELS.includes(h));tabs(h);
  if(PANELS.includes(h)){document.body.classList.remove('read');document.body.classList.add('inbook');panel(h);return}
  if(h.startsWith('l-')){openLesson(h.slice(2),1);return}
@@ -344,7 +342,7 @@ function applyLang(){
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=tr(e.dataset.i));
  document.querySelectorAll('[data-ih]').forEach(e=>e.innerHTML=tr(e.dataset.ih));
 }
-const PANELS=['cat','vid','robo','links'];
+const PANELS=['links'];
 function tabs(h){const t=PANELS.includes(h)?h:'book';document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.tab===t?'page':'false'))}
 /* theme */
 function setTheme(t){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;try{t?localStorage.setItem('bk:theme',t):localStorage.removeItem('bk:theme')}catch(e){}}

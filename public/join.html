@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Урок</title><link rel="stylesheet" href="site.css"></head><body>
+<title>Урок</title><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="assess.css"><script src="assess.js"></script></head><body>
 <main class="wrap" style="max-width:460px" id="form">
  <div class="card"><h1>Войти на урок</h1>
   <form id="f"><label>Код урока</label><input id="cd" required maxlength="6" autocomplete="off" style="text-transform:uppercase;font:900 28px Rubik,monospace;letter-spacing:6px">
@@ -7,24 +7,45 @@
   <div class="row" style="margin-top:14px"><button class="green">Начать →</button></div></form><div class="msg" id="msg"></div></div>
 </main>
 <iframe class="lesson hide" id="fr" title="Урок"></iframe>
+<div id="asb" class="hide"></div>
 <script type="module">
-import {ready,notReady,auth,db,signInAnonymously,doc,getDoc,setDoc,updateDoc,serverTimestamp,$,errRu} from "./fb.js";
+import {ready,notReady,auth,db,signInAnonymously,signOut,doc,getDoc,setDoc,updateDoc,serverTimestamp,$,errRu} from "./fb.js";
 const BUN={};function bkey(id){const m=id.match(/^(.*)-(\d+)$/);return m?m[1]+"-"+Math.floor((m[2]-1)/10):id+"-i"}
 async function lessonHtml(id){const k=bkey(id);if(!BUN[k])BUN[k]=fetch("b/"+k+".json").then(r=>r.json());const m=await BUN[k];return m[id]}
 let ref=null,last=0,pend=null,timer=null;
 function push(p){pend=p;const now=Date.now();if(now-last>4000){flush()}else if(!timer){timer=setTimeout(flush,4000-(now-last))}}
 function flush(){timer=null;if(!pend||!ref)return;last=Date.now();const p=pend;pend=null;
- updateDoc(ref,{coins:p.coins||0,stars:p.stars||0,levels:p.levels||0,of:p.of||0,tasks:p.tasks||0,quiz:p.quiz==null?null:p.quiz,qof:p.qof||0,bonus:p.bonus||0,stage:p.stage||0,help:!!p.help,pet:String(p.pet||"").slice(0,8),petName:String(p.petName||"").slice(0,20),plv:+p.plv||1,updated:serverTimestamp()}).catch(()=>{})}
+ updateDoc(ref,{coins:p.coins||0,stars:p.stars||0,levels:p.levels||0,of:p.of||0,tasks:p.tasks||0,quiz:p.quiz==null?null:p.quiz,qof:p.qof||0,bonus:p.bonus||0,stage:p.stage||0,sn:String(p.sn||"").slice(0,40),help:!!p.help,pet:String(p.pet||"").slice(0,8),petName:String(p.petName||"").slice(0,20),plv:+p.plv||1,updated:serverTimestamp()}).catch(()=>{})}
+// ---- СОР / СОЧ ----
+let aTimer=null,aPend=null;
+function saveAns(){aTimer=null;if(!aPend||!ref)return;const p=aPend;aPend=null;updateDoc(ref,{ans:p.a,prog:p.c.n,of:p.c.of,updated:serverTimestamp()}).catch(e=>{const m=document.querySelector(".as-msg");if(m){m.className="as-msg bad";m.textContent=closedMsg(e)}})}
+const closedMsg=e=>(e&&e.code==="permission-denied")?"Учитель уже закрыл работу, ответы больше не сохраняются.":errRu(e);
+async function startAssess(S,code,name,cred){
+ const ex=await getDoc(ref).catch(()=>null);const mine=ex&&ex.exists()?ex.data():{};
+ await setDoc(ref,{name,group:S.group||"",joined:mine.joined||serverTimestamp()},{merge:true});
+ const Q=await fetch("assess/"+encodeURIComponent(S.aid)+".json").then(r=>{if(!r.ok)throw new Error("Работа не найдена");return r.json()});
+ localStorage.setItem("site:join",JSON.stringify({code,name}));
+ document.title=(S.title||Q.title)+" · "+name;$("form").classList.add("hide");$("asb").classList.remove("hide");
+ window.AS.render($("asb"),Q,{seed:cred.uid,ans:mine.ans||{},readonly:!!mine.done,
+  onChange:(a,c)=>{aPend={a,c};if(!aTimer)aTimer=setTimeout(saveAns,2000)},
+  onSubmit:a=>{clearTimeout(aTimer);aTimer=null;aPend=null;const c=window.AS.answered(Q,a);
+   return updateDoc(ref,{ans:a,prog:c.n,of:c.of,done:true,doneAt:serverTimestamp()}).catch(e=>{throw new Error(closedMsg(e))})}});
+ if(mine.done){const m=document.querySelector(".as-msg");if(m){m.className="as-msg ok";m.textContent=window.AS.L(Q).sent}}
+}
 if(!ready){notReady();} else {
  const q=new URLSearchParams(location.search);if(q.get("c"))$("cd").value=q.get("c").toUpperCase();
  try{const j=JSON.parse(localStorage.getItem("site:join")||"null");if(j&&j.name)$("nm").value=j.name}catch(e){}
  $("f").onsubmit=async e=>{e.preventDefault();const m=$("msg");m.className="msg";m.textContent="Подключаюсь…";
   const code=$("cd").value.trim().toUpperCase(),name=$("nm").value.trim().replace(/\s+/g," ");
-  try{const cred=auth.currentUser||(await signInAnonymously(auth)).user;
+  try{let cred=auth.currentUser||(await signInAnonymously(auth)).user;
    const s=await getDoc(doc(db,"sessions",code));
    if(!s.exists()){m.className="msg bad";m.textContent="Урок с таким кодом не найден.";return}
    const S=s.data();if(!S.open){m.className="msg bad";m.textContent="Этот урок уже закончился.";return}
+   if(S.kind==="as"){ // СОР/СОЧ: другой ученик за тем же компьютером получает свою чистую работу
+    const ex=await getDoc(doc(db,"sessions",code,"students",cred.uid)).catch(()=>null);
+    if(ex&&ex.exists()&&ex.data().name&&ex.data().name!==name){await signOut(auth);cred=(await signInAnonymously(auth)).user;}}
    ref=doc(db,"sessions",code,"students",cred.uid);
+   if(S.kind==="as"){await startAssess(S,code,name,cred);return}
    await setDoc(ref,{name,group:S.group||"",joined:serverTimestamp(),coins:0,stage:0,help:false},{merge:true});
    // на общем компьютере новый ученик начинает урок с чистого листа
    let prev=null;try{prev=JSON.parse(localStorage.getItem("site:join")||"null")}catch(e){}
