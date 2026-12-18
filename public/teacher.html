@@ -124,7 +124,7 @@ async function asPdf(){if(!asQ)return;const R=rowsGraded();if(!R.length){$("apm"
  $("apdf").disabled=false}
 const joinUrl=c=>new URL("join.html?c="+c,location.href).href;
 function code6(){const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="";const r=crypto.getRandomValues(new Uint32Array(6));for(const x of r)s+=a[x%a.length];return s}
-function fillCourses(){$("cs").innerHTML=C.map((c,i)=>`<option value="${i}">${esc(c.subj)}</option>`).join("");fillLessons()}
+function fillCourses(){$("cs").innerHTML=C.map((c,i)=>`<option value="${i}">${esc(c.subj)} · ${esc(c.grade)}${c.track?" "+esc(c.track):""}</option>`).join("");fillLessons()}
 function fillLessons(){const c=C[+$("cs").value];$("gr").innerHTML=c.groups.map(g=>`<option>${esc(g)}</option>`).join("");
  $("ls").innerHTML=c.units.map(u=>`<option value="${esc(u.ch)}">№${u.from}${u.to>u.from?"–"+u.to:""} · ${u.q} четв. · ${esc(u.topic)}${u.sor?" · "+esc(u.sor):""}</option>`).join("");pv()}
 function pv(){$("pv").href="book.html#l-"+$("ls").value}
@@ -170,7 +170,7 @@ if(!ready){notReady();} else {
   try{AI=await loadJ("assess/index.json");fillAC()}catch(e){$("asStart").classList.add("hide")}
   const pa=new URLSearchParams(location.search).get("as");
   if(pa&&AI){const ci=AI.findIndex(c=>c.items.some(i=>i.id===pa));if(ci>=0){$("acs").value=ci;fillAW();$("aw").value=AI[ci].items.findIndex(i=>i.id===pa);aInfo();
-   const card=$("asStart");card.scrollIntoView({behavior:"smooth",block:"start"});card.style.boxShadow="0 0 0 4px #ffc21a";setTimeout(()=>{card.style.boxShadow=""},4000);$("ago").focus({preventScroll:true})}}
+   const card=$("asStart");if(card.scrollIntoView)card.scrollIntoView({behavior:"smooth",block:"start"});card.style.boxShadow="0 0 0 4px #ffc21a";setTimeout(()=>{card.style.boxShadow=""},4000);$("ago").focus({preventScroll:true})}}
   const k=new URLSearchParams(location.search).get("live");if(k)openLive(k);
  });
  $("pwb").onclick=async()=>{const p=prompt("Новый пароль (от 6 символов):");if(!p)return;

@@ -221,6 +221,7 @@ const PARTS={inf:'Информатика',dig:'Цифровая грамотно
 let C=[],cur=null,q={},busy=false;
 const num=u=>u.from===u.to?`№${u.from}`:`№${u.from}–${u.to}`;
 const course=id=>C.find(c=>c.id===id);
+const gl=c=>c.grade+(c.track?' · '+c.track:'');
 let GR=(()=>{try{return localStorage.getItem('bk:gr')||''}catch(e){return ''}})();
 const gnum=c=>parseInt(c.grade,10);
 function clsPick(){
@@ -229,7 +230,7 @@ function clsPick(){
 }
 function toc(){
  clsPick();
- $('toc').innerHTML=Object.entries(PARTS).map(([p,n])=>[p,tr('p_'+p),C.filter(c=>c.part===p&&(!GR||String(gnum(c))===GR))]).filter(x=>x[2].length).map(([p,n,cs])=>`<div class="subj"><h3>${n}</h3><div class="cl">${cs.map(c=>{const r=c.units.filter(u=>u.ch).length;return `<button data-c="${c.id}" aria-current="${c.id===cur}"><span><b>${esc(c.subj===n?c.grade:c.subj+', '+c.grade)}</b></span><small>${r} ${tr('of')} ${c.units.length}</small></button>`}).join('')}</div></div>`).join('')||`<p>${tr('none')}</p>`;
+ $('toc').innerHTML=Object.entries(PARTS).map(([p,n])=>[p,tr('p_'+p),C.filter(c=>c.part===p&&(!GR||String(gnum(c))===GR))]).filter(x=>x[2].length).map(([p,n,cs])=>`<div class="subj"><h3>${n}</h3><div class="cl">${cs.map(c=>{const r=c.units.filter(u=>u.ch).length;return `<button data-c="${c.id}" aria-current="${c.id===cur}"><span><b>${esc(c.subj===n?gl(c):c.subj+', '+gl(c))}</b></span><small>${r} ${tr('of')} ${c.units.length}</small></button>`}).join('')}</div></div>`).join('')||`<p>${tr('none')}</p>`;
 }
 let ASX=null;const PO_RE=/Промежуточное оценивание|Аралық бағалау/;
 function poOf(c,u){if(!ASX||c.part!=='dig'||!PO_RE.test(u.topic))return '';const id=c.id+'-mid'+u.q;return ASX.has(id)?id:''}
@@ -240,7 +241,7 @@ function page(c){
  const nl=us.reduce((a,u)=>a+u.to-u.from+1,0);let prev=us.length?us[0].from:1;
  const sors=us.filter(u=>u.sor).map(u=>{const cov=us.filter(x=>x.from>=prev&&x.to<=u.to),codes=[...new Set(cov.flatMap(x=>x.goals||[]))];const r=`<div class="sorc"><b>📝 ${esc(u.sor)}</b> · ${L.lsn} №${prev}–${u.to}<p>${esc(u.topic)}</p>${codes.length?`<p>${L.cov}: ${codes.map(g=>`<span class="gc">${esc(g)}</span>`).join('')}</p>`:''}</div>`;prev=u.to+1;return r}).join('');
  $('pr').innerHTML=`<div class="top"><button class="back-toc" data-toc>← Оглавление</button></div>
- <div class="chead"><h2>${esc(c.subj)}, ${esc(c.grade)}</h2>
+ <div class="chead"><h2>${esc(c.subj)}, ${esc(gl(c))}</h2>
  <div class="meter">Готово ${r} из ${c.units.length}<i><b style="width:${r/c.units.length*100}%"></b></i></div></div>
  <div class="qt" role="tablist">${[1,2,3,4].map(k=>`<button role="tab" data-q="${k}" aria-selected="${k===qq}">${k} ${L.q}</button>`).join('')}</div>
  <p class="qs">${qq} ${L.q}: ${nl} ${L.les}${us.some(u=>u.sor)?` · ${us.filter(u=>u.sor).map(u=>esc(u.sor)).join(', ')}`:''}</p>${sors}
@@ -284,7 +285,7 @@ function openLesson(id,tm){
  try{localStorage.setItem('l5:tm',tm?'1':'0')}catch(e){}
  const key=id+':'+tm;
  if(fr.dataset.id!==key){fr.dataset.id=key;loadLesson(id).then(h=>{if(fr.dataset.id===key)fr.srcdoc=h}).catch(()=>{if(fr.dataset.id===key)fr.srcdoc='<p style="font:16px sans-serif;padding:2em">'+(c.lang==='kk'?'Сабақ жүктелмеді. Бетті жаңартып көр.':'Урок не загрузился. Обнови страницу.')+'</p>'});const r=$('reader');r.classList.remove('in');void r.offsetWidth;r.classList.add('in')}
- $('rt').textContent=`${tm?'👩‍🏫':'👀'} ${c.subj}, ${c.grade} · ${num(u)} · ${u.topic}${u.parts?(c.lang==='kk'?` · ${u.part}/${u.parts}-күн`:` · день ${u.part}/${u.parts}`):''}`;
+ $('rt').textContent=`${tm?'👩‍🏫':'👀'} ${c.subj}, ${gl(c)} · ${num(u)} · ${u.topic}${u.parts?(c.lang==='kk'?` · ${u.part}/${u.parts}-күн`:` · день ${u.part}/${u.parts}`):''}`;
 }
 const BUN={};function bkey(id){const m=id.match(/^(.*)-(\d+)$/);return m?m[1]+'-'+Math.floor((m[2]-1)/10):id+'-i'}
 function loadLesson(id){const k=bkey(id);if(!BUN[k])BUN[k]=fetch('b/'+k+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete BUN[k];throw e});return BUN[k].then(m=>{if(!(id in m))throw 0;return m[id]})}
