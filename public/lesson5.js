@@ -462,7 +462,7 @@ RENDER.title = () => {
   const p = D.proj;
   return `<div class="hero">${heroSVG()}<div class="htext">
   <span class="badge">${esc(D.subj)} · ${esc(D.grade)} · №${esc(D.nr)}</span>${PRAC ? ` <span class="badge prbadge">🛠️ ${K("Практикум", "Практикум")}</span>` : ""}
-  <h1>${esc(D.title)}</h1><p>${esc(D.lead)}</p></div></div>
+  <h1>${esc(D.title)}</h1>${D.sub ? `<p class="hsub">${D.proj && D.proj.parts > 1 ? K(`${D.proj.part}/${D.proj.parts}-сабақ: `, `Урок ${D.proj.part} из ${D.proj.parts}: `) : ""}${esc(D.sub)}</p>` : ""}<p>${esc(D.lead)}</p></div></div>
   ${goalBox()}
   <div class="meta">
    <b>${K("Пән", "Предмет")}</b><span>${esc(D.subj)}, ${esc(D.grade)}</span>

@@ -81,6 +81,15 @@ body.read #reader{display:flex}
 .bar button{border:2px solid #ffffff55;background:#ffffff14;color:#fff;font-size:15px}
 .bar .t{flex:1 1 220px;font-weight:800;line-height:1.25;font-size:15px}
 #frame{flex:1;border:0;width:100%;background:var(--bg)}
+#lv{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}#lv[hidden],#lvm[hidden]{display:none}
+.lvc{background:#ffc21a;color:#1a1a2e;font:900 22px/1 ui-monospace,Consolas,monospace;letter-spacing:3px;padding:7px 12px;border-radius:10px}
+#lv a{color:#fff;font-weight:800;text-decoration:none;border:2px solid #ffffff55;background:#ffffff14;padding:6px 12px;border-radius:10px;font-size:15px}
+.lvm{font-weight:700;font-size:14px;opacity:.9}
+#lvbox{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:#000b;padding:16px}#lvbox.on{display:grid}
+.lvcard{background:#fff;color:#1a1a2e;border-radius:22px;padding:26px 30px;text-align:center;max-width:94vw}
+.lvh{font-weight:800;font-size:20px;margin:0 0 10px}.lvbig{font:900 clamp(44px,9vw,96px)/1.05 ui-monospace,Consolas,monospace;letter-spacing:8px;color:#2d5bff;margin:6px 0 14px}
+#lvq{display:grid;place-items:center;min-height:10px}#lvq img,#lvq canvas{width:min(240px,50vw)!important;height:auto!important}
+.lvu{font-weight:700;font-size:18px;margin:12px 0 16px;word-break:break-all}#lvgo{font-size:19px;font-weight:900;padding:13px 28px;border:0;border-radius:14px;background:#2d5bff;color:#fff;cursor:pointer}
 #sendbox{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#0008;padding:16px}#sendbox.on{display:grid}
 #sendbox .sb{background:var(--bg);color:var(--ink,inherit);max-width:520px;width:100%;border-radius:16px;padding:22px;box-shadow:0 20px 60px #0006}
 #sendbox h3{margin:0 0 8px;font-size:22px}#sendbox p{margin:0 0 12px}
@@ -202,10 +211,13 @@ body.inpanel #panel{display:block}body.inpanel #cover,body.inpanel #book{display
  <div class="sr"><a id="sblink" href="#" target="_blank" rel="noopener noreferrer"></a><button id="sbcopy"></button><button id="sbclose"></button></div>
  <p class="sm" id="sbm" aria-live="polite"></p><p class="su" id="sbu"></p>
 </div></div>
+<div id="lvbox"><div class="lvcard"><p class="lvh" data-i="lv_h">Ученики открывают сайт и вводят код</p><div class="lvbig" id="lvbig"></div><div id="lvq"></div><p class="lvu" id="lvu"></p><button id="lvgo" data-i="lv_go">▶ Начать урок</button></div></div>
 <div id="reader">
  <div class="bar grid">
   <button id="rback" data-i="back">← К урокам класса</button>
   <span class="t" id="rt"></span>
+  <span id="lv" hidden><span class="lvc" id="lvc" title="Код урока для учеников"></span><button id="lvqr">📱 <span data-i="lv_qr">Код для класса</span></button><a id="lvr" target="_blank" rel="noopener">📊 <span data-i="lv_r">Рейтинг класса</span></a><button id="lvend" data-i="lv_end">Закончить урок</button></span>
+  <span id="lvm" class="lvm" hidden></span>
  </div>
  <iframe id="frame" title="Урок"></iframe>
 </div>
@@ -285,6 +297,7 @@ function openLesson(id,tm){
  try{localStorage.setItem('l5:tm',tm?'1':'0')}catch(e){}
  const key=id+':'+tm;
  if(fr.dataset.id!==key){fr.dataset.id=key;loadLesson(id).then(h=>{if(fr.dataset.id===key)fr.srcdoc=h}).catch(()=>{if(fr.dataset.id===key)fr.srcdoc='<p style="font:16px sans-serif;padding:2em">'+(c.lang==='kk'?'Сабақ жүктелмеді. Бетті жаңартып көр.':'Урок не загрузился. Обнови страницу.')+'</p>'});const r=$('reader');r.classList.remove('in');void r.offsetWidth;r.classList.add('in')}
+ if(typeof liveFor==='function')liveFor(tm?id:null);
  $('rt').textContent=`${tm?'👩‍🏫':'👀'} ${c.subj}, ${gl(c)} · ${num(u)} · ${u.topic}${u.parts?(c.lang==='kk'?` · ${u.part}/${u.parts}-күн`:` · день ${u.part}/${u.parts}`):''}`;
 }
 const BUN={};function bkey(id){const m=id.match(/^(.*)-(\d+)$/);return m?m[1]+'-'+Math.floor((m[2]-1)/10):id+'-i'}
@@ -314,10 +327,10 @@ document.addEventListener('click',e=>{
 });
 /* ===== EduLab-like: language, theme, panels ===== */
 const I18N={
- ru:{brand:'Книга уроков',t_book:'Книга',t_cat:'Каталог',t_vid:'Видеоуроки',t_robo:'Робоинструкции',t_links:'Ссылки',t_cab:'Кабинет учителя',year:'2026–2027 учебный год',
+ ru:{brand:'Книга уроков',t_book:'Книга',t_cat:'Каталог',t_vid:'Видеоуроки',t_robo:'Робоинструкции',t_links:'Ссылки',t_cab:'Кабинет учителя',lv_qr:'Код для класса',lv_r:'Рейтинг класса',lv_end:'Закончить урок',lv_h:'Ученики открывают сайт и вводят код',lv_go:'▶ Начать урок',year:'2026–2027 учебный год',
   cov:'Информатика 5–11 · Цифровая грамотность 2–4. Все темы по четвертям, каждый урок с тренажёром, заданиями и отчётом для учителя.',
   open:'Открыть книгу',toc:'Оглавление',close:'Закрыть книгу',back:'← К урокам класса',
-  hint:'<b>Как дать урок ученикам.</b> Нажмите «▶ Провести урок» на интерактивной доске или отправьте классу ссылку на книгу. «👀 Как ученик» показывает урок глазами ученика. В конце урока ученик пишет имя и отправляет отчёт.',
+  hint:'<b>Как дать урок ученикам.</b> Нажмите «▶ Провести урок»: урок откроется на экране, а ученики войдут по коду с планшета или телефона, и их результаты придут вам. «👀 Как ученик» показывает урок глазами ученика. В конце урока ученик пишет имя и отправляет отчёт.',
   g1:'Начальные классы',g2:'Средние классы',g3:'Старшие классы',all:'Все классы',of:'из',none:'Для этого класса уроков пока нет.',
   p_inf:'Информатика',p_dig:'Цифровая грамотность',p_rob:'Робототехника',own:'По робототехнике КТП нет, темы года подобраны по программе. Их можно поменять.',fail:'Не получилось загрузить книгу. Обновите страницу.',
   cat_h:'Каталог игр и сайтов',cat_s:'Проверенные образовательные сайты по темам и возрасту. Нажмите ☆, чтобы добавить в избранное.',search:'Поиск…',topic:'Все темы',age:'Любой возраст',sort_a:'По алфавиту',sort_p:'Популярные у меня',fav_only:'☆ Избранное',
@@ -327,7 +340,7 @@ const I18N={
   links_h:'Полезные ссылки',links_s:'Всё нужное для урока под рукой. Свои ссылки сохраняются на этом компьютере.',myl:'Мои ссылки',
   add_t:'Название',add_u:'Ссылка (https://…)',add:'+ Добавить',del:'Удалить',bad:'Ссылка должна начинаться с https://',form:'Отчёты учеников (Google Форма)',
   local:'Избранное, счётчики и ваши ссылки хранятся только в этом браузере.'},
- kk:{brand:'Сабақтар кітабы',t_book:'Кітап',t_cat:'Каталог',t_vid:'Бейнесабақтар',t_robo:'Робот нұсқаулығы',t_links:'Сілтемелер',t_cab:'Мұғалім кабинеті',year:'2026–2027 оқу жылы',
+ kk:{brand:'Сабақтар кітабы',t_book:'Кітап',t_cat:'Каталог',t_vid:'Бейнесабақтар',t_robo:'Робот нұсқаулығы',t_links:'Сілтемелер',t_cab:'Мұғалім кабинеті',lv_qr:'Сынып коды',lv_r:'Сынып рейтингі',lv_end:'Сабақты аяқтау',lv_h:'Оқушылар сайтты ашып, кодты енгізеді',lv_go:'▶ Сабақты бастау',year:'2026–2027 оқу жылы',
   cov:'Информатика 5–11 · Цифрлық сауаттылық 2–4. Барлық тақырып тоқсан бойынша, әр сабақта тренажёр, тапсырмалар және мұғалімге есеп.',
   open:'Кітапты ашу',toc:'Мазмұны',close:'Кітапты жабу',back:'← Сынып сабақтарына',
   hint:'<b>Сабақты оқушыларға қалай беру.</b> Интерактивті тақтада «▶ Сабақты өткізу» батырмасын басыңыз немесе сыныпқа кітап сілтемесін жіберіңіз. «👀 Оқушы ретінде» сабақты оқушы көзімен көрсетеді. Сабақ соңында оқушы атын жазып, есеп жібереді.',
@@ -431,8 +444,44 @@ applyLang();
 addEventListener('hashchange',show);
 if(/^https?:$/.test(location.protocol)){
  fetch('assess/index.json').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;ASX=new Set(d.flatMap(c=>c.items.map(i=>i.id)));const c=cur&&course(cur);if(c&&$('book').dataset.v==='course')page(c)}).catch(()=>{});
- fetch('teacher.html',{method:'HEAD'}).then(r=>{if(r.ok)$('cab').hidden=false}).catch(()=>{});
+ fetch('teacher.html',{method:'HEAD'}).then(r=>{if(!r.ok)return;$('cab').hidden=false;return import('./fb.js')}).then(fb=>{if(!fb||!fb.ready)return;LV.fb=fb;
+  fb.onAuthStateChanged(fb.auth,async u=>{let p=null;
+   if(u&&!u.isAnonymous){if(await fb.checkAdmin(u))p={name:'Администратор',active:true};else{const d=await fb.getDoc(fb.doc(fb.db,'users',u.uid)).catch(()=>null);p=d&&d.exists()?d.data():null}}
+   LV.me=p&&p.active?u:null;LV.prof=LV.me?p:null;LV.ready=true;liveFor(LV.want)})}).catch(()=>{});
 }
+/* ===== «Провести урок»: сразу урок с классом (код, QR, рейтинг) ===== */
+const LV={fb:null,me:null,prof:null,want:null,code:null,busy:false};
+const lvKk=()=>{const c=course(cur);return document.documentElement.lang==='kk'||(c&&c.lang==='kk')};
+const lvMsg=t=>{const m=$('lvm');m.textContent=t||'';m.hidden=!t};
+function lvShow(k){LV.code=k;$('lv').hidden=false;$('lvc').textContent=k;$('lvr').href='teacher.html?live='+k;$('lvend').disabled=false;
+ const url=new URL('join.html?c='+k,location.href).href;$('lvbig').textContent=k;$('lvu').textContent=new URL('join.html',location.href).host+'/join.html';
+ const q=$('lvq');q.innerHTML='';const draw=()=>{try{new QRCode(q,{text:url,width:240,height:240})}catch(e){}};
+ if(window.QRCode)draw();else{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=draw;document.head.appendChild(sc)}}
+function lvHide(){LV.code=null;LV.codeFor=null;$('lv').hidden=true;$('lvbox').classList.remove('on')}
+function lvCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(const x of crypto.getRandomValues(new Uint32Array(6)))s+=a[x%a.length];return s}
+async function liveFor(id){LV.want=id;lvMsg('');
+ if(!id||!LV.fb||!LV.me){lvHide();if(id&&LV.fb&&LV.ready&&!LV.me){const m=$('lvm');m.innerHTML=lvKk()?'Сынып коды шығуы үшін <a href="index.html" style="color:#ffc21a">мұғалім ретінде кіріңіз</a>':'Чтобы появился код для класса, <a href="index.html" style="color:#ffc21a">войдите как учитель</a>';m.hidden=false}return}
+ if(LV.codeFor!==id)lvHide();
+ const c=C.find(c=>c.units.some(u=>u.ch===id)),u=c&&c.units.find(u=>u.ch===id);if(!u){lvHide();return}
+ const fb=LV.fb,db=fb.db,key='lv:'+LV.me.uid+':'+id;
+ if(LV.code&&LV.codeFor===id)return;
+ if(LV.busy)return;LV.busy=true;
+ try{let k=null;
+  try{const o=JSON.parse(localStorage.getItem(key)||'null');if(o&&Date.now()-o.t<5*3600e3){const d=await fb.getDoc(fb.doc(db,'sessions',o.k));const v=d.exists()&&d.data();if(v&&v.open&&v.teacher===LV.me.uid&&v.lesson===id)k=o.k}}catch(e){}
+  let fresh=false;
+  if(!k){lvMsg(lvKk()?'Сабақ коды жасалуда…':'Создаю урок для класса…');
+   for(let t=0;t<5&&!k;t++){const c6=lvCode(),ref=fb.doc(db,'sessions',c6);const ex=await fb.getDoc(ref);if(ex.exists())continue;
+    await fb.setDoc(ref,{teacher:LV.me.uid,teacherName:LV.prof.name||LV.me.email,lesson:u.ch,title:u.topic,course:c.id,subj:c.subj,group:(c.groups&&c.groups[0])||gl(c),open:true,created:fb.serverTimestamp()});k=c6;fresh=true}
+   if(k)try{localStorage.setItem(key,JSON.stringify({k,t:Date.now()}))}catch(e){}}
+  lvMsg('');if(LV.want!==id)return;
+  if(k){LV.codeFor=id;lvShow(k);if(fresh)$('lvbox').classList.add('on')}
+ }catch(e){lvMsg((lvKk()?'Сабақ коды жасалмады: ':'Не получилось создать урок: ')+(fb.errRu?fb.errRu(e):(e.message||e)))}
+ finally{LV.busy=false;if(LV.want&&LV.want!==id)liveFor(LV.want)}}
+$('lvqr').onclick=()=>{if(LV.code)$('lvbox').classList.add('on')};
+$('lvgo').onclick=()=>$('lvbox').classList.remove('on');
+$('lvbox').addEventListener('click',e=>{if(e.target.id==='lvbox')$('lvbox').classList.remove('on')});
+$('lvend').onclick=async()=>{const k=LV.code;if(!k||!LV.fb)return;if(!confirm(lvKk()?'Сабақты аяқтау керек пе? Оқушылар бұл кодпен кіре алмайды.':'Закончить урок? Ученики больше не смогут войти по этому коду.'))return;
+ try{await LV.fb.updateDoc(LV.fb.doc(LV.fb.db,'sessions',k),{open:false});try{localStorage.removeItem('lv:'+LV.me.uid+':'+LV.codeFor)}catch(e){}LV.codeFor=null;lvHide();lvMsg(lvKk()?'Сабақ аяқталды. Рейтинг мұғалім кабинетінде.':'Урок закончен. Рейтинг есть в кабинете учителя.')}catch(e){lvMsg(e.message||String(e))}};
 fetch('courses.json').then(r=>r.json()).then(d=>{C=d;if(!cur)cur=C[0].id;show()}).catch(()=>{$('msg').textContent=tr('fail')});
 }
 </script>

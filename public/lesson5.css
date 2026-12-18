@@ -532,3 +532,5 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media print{.slide{transform:none!important}.sl-art{display:none}.sl-in.has-art{display:block}}
 
 .tm-on{display:none}body.tm .tm-on{display:inline}body.tm .tm-off{display:none}
+
+.hero .hsub{font-weight:900;font-size:1.15em;margin:.2em 0 .5em;color:#f0661a}

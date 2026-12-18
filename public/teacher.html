@@ -18,7 +18,7 @@
    <p class="big" style="margin:8px 0 0">Ученики открывают <b id="jl"></b> и вводят код.</p><p class="mut" id="lt"></p></div>
    <div style="flex:0" id="qr"></div></div>
   <div class="row" style="margin-top:10px"><div style="flex:0"><button class="gray" id="cp">Скопировать ссылку</button></div>
-   <div style="flex:0"><button class="red" id="end">Закончить урок</button></div><div style="flex:0"><button class="gray" id="back">Новый урок</button></div></div>
+   <div style="flex:0"><a id="scr" target="_blank" class="hide"><button class="gray" type="button">🖥 Открыть урок на экране</button></a></div><div style="flex:0"><button class="red" id="end">Закончить урок</button></div><div style="flex:0"><button class="gray" id="back">Новый урок</button></div></div>
   <h2 style="margin-top:20px">Рейтинг класса <span class="pill" id="n">0</span> <span class="pill" id="hn"></span></h2>
   <table><thead><tr><th>#</th><th>Ученик</th><th>Этап</th><th>Миссии</th><th>Задания</th><th>Тест</th><th>Монеты</th><th></th></tr></thead><tbody id="rt"></tbody></table></div>
  <div class="card" id="asStart"><h1>СОР и СОЧ онлайн</h1>
@@ -132,12 +132,13 @@ async function start(){const c=C[+$("cs").value],u=c.units.find(x=>x.ch===$("ls"
  for(let t=0;t<5;t++){const k=code6();const ref=doc(db,"sessions",k);
   try{const ex=await getDoc(ref);if(ex.exists())continue;
    await setDoc(ref,{teacher:me.uid,teacherName:prof.name||me.email,lesson:u.ch,title:u.topic,course:c.id,subj:c.subj,group:$("gr").value,open:true,created:serverTimestamp()});
+   try{localStorage.setItem("lv:"+me.uid+":"+u.ch,JSON.stringify({k,t:Date.now()}))}catch(e){}
    $("sm").textContent="";$("go").disabled=false;openLive(k);return}catch(e){$("sm").className="msg bad";$("sm").textContent=errRu(e);$("go").disabled=false;return}}
  $("go").disabled=false}
 function openLive(k){if(asUnsub){asUnsub();asUnsub=null}$("asLive").classList.add("hide");$("asStart").classList.remove("hide");curCode=k;$("live").classList.remove("hide");$("startCard").classList.add("hide");$("code").textContent=k;
  const url=joinUrl(k);$("jl").textContent=new URL("join.html",location.href).host+"/join.html";$("qr").innerHTML="";
  try{new QRCode($("qr"),{text:url,width:170,height:170})}catch(e){}
- getDoc(doc(db,"sessions",k)).then(s=>{const d=s.data()||{};$("lt").textContent=(d.subj||"")+" · "+(d.group||"")+" · "+(d.title||"");$("end").disabled=!d.open;$("end").textContent=d.open?"Закончить урок":"Урок закончен"});
+ getDoc(doc(db,"sessions",k)).then(s=>{const d=s.data()||{};$("lt").textContent=(d.subj||"")+" · "+(d.group||"")+" · "+(d.title||"");if(d.lesson&&/^[a-z0-9]+-\d+$/.test(d.lesson)){$("scr").href="book.html#l-"+d.lesson;$("scr").classList.remove("hide")}else $("scr").classList.add("hide");$("end").disabled=!d.open;$("end").textContent=d.open?"Закончить урок":"Урок закончен"});
  if(unsub)unsub();
  unsub=onSnapshot(collection(db,"sessions",k,"students"),snap=>{
   const r=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.coins||0)-(a.coins||0)||(a.name||"").localeCompare(b.name||""));
