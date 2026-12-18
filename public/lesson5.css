@@ -530,3 +530,5 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media (max-width:640px){.sl-in.has-art{grid-template-columns:minmax(0,1fr) 8.5em;gap:6px;padding:14px 12px 16px}.sl-art{font-size:6.3px;min-height:20em}.st3d li{margin-left:calc(var(--i)*.5em)}}
 @media (prefers-reduced-motion:reduce){.slide{transform:none!important}}
 @media print{.slide{transform:none!important}.sl-art{display:none}.sl-in.has-art{display:block}}
+
+.tm-on{display:none}body.tm .tm-on{display:inline}body.tm .tm-off{display:none}

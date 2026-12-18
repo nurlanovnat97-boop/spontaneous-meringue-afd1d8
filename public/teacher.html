@@ -6,11 +6,11 @@
 <main class="wrap">
  <div class="card hide" id="blocked"><h1>Доступ закрыт</h1><p>Обратись к администратору.</p></div>
  <div id="app" class="hide">
- <div class="card" id="startCard"><h1>Начать урок с классом</h1>
+ <div class="card" id="startCard"><h1>Провести урок с классом</h1>
   <div class="row"><div><label>Предмет и класс</label><select id="cs"></select></div>
    <div><label>Класс (группа)</label><select id="gr"></select></div></div>
   <label>Урок</label><select id="ls"></select>
-  <div class="row" style="margin-top:14px"><div style="flex:0"><button id="go">▶ Начать урок</button></div>
+  <div class="row" style="margin-top:14px"><div style="flex:0"><button id="go">▶ Провести урок</button></div>
    <div style="flex:0"><a id="pv" target="_blank"><button class="gray" type="button">Посмотреть урок</button></a></div></div>
   <div class="msg" id="sm"></div></div>
  <div class="card hide" id="live">
@@ -25,7 +25,7 @@
   <p class="mut" style="margin-top:-6px">Ученики пишут работу по коду, сайт проверяет её сам. Открытые задания проверяешь ты, потом скачиваешь отчёт в PDF.</p>
   <div class="row"><div><label>Предмет и класс</label><select id="acs"></select></div><div><label>Работа</label><select id="aw"></select></div></div>
   <p class="mut" id="ainfo"></p>
-  <div class="row" style="margin-top:6px"><div style="flex:0"><button id="ago">▶ Начать онлайн</button></div>
+  <div class="row" style="margin-top:6px"><div style="flex:0"><button id="ago">▶ Провести онлайн</button></div>
    <div style="flex:0"><button class="gray" id="akey" type="button">Ключ и дескрипторы</button></div>
    <div style="flex:0"><button class="gray" id="asheet" type="button">Бумажный вариант</button></div></div>
   <div class="msg" id="am"></div></div>
@@ -168,6 +168,9 @@ if(!ready){notReady();} else {
   $("who").textContent=prof.name||u.email;$("app").classList.remove("hide");
   C=await fetch("courses.json").then(r=>r.json());fillCourses();history();
   try{AI=await loadJ("assess/index.json");fillAC()}catch(e){$("asStart").classList.add("hide")}
+  const pa=new URLSearchParams(location.search).get("as");
+  if(pa&&AI){const ci=AI.findIndex(c=>c.items.some(i=>i.id===pa));if(ci>=0){$("acs").value=ci;fillAW();$("aw").value=AI[ci].items.findIndex(i=>i.id===pa);aInfo();
+   const card=$("asStart");card.scrollIntoView({behavior:"smooth",block:"start"});card.style.boxShadow="0 0 0 4px #ffc21a";setTimeout(()=>{card.style.boxShadow=""},4000);$("ago").focus({preventScroll:true})}}
   const k=new URLSearchParams(location.search).get("live");if(k)openLive(k);
  });
  $("pwb").onclick=async()=>{const p=prompt("Новый пароль (от 6 символов):");if(!p)return;

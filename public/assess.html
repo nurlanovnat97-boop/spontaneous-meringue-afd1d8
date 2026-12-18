@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Просмотр работы</title><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="assess.css"><script src="assess.js"></script></head><body>
+<p id="pv" style="max-width:900px;margin:14px auto 0;padding:10px 14px;border-radius:12px;background:#fff4cc;color:#4a3b00;font:700 15px/1.4 Nunito,system-ui,sans-serif"></p>
+<div id="asb"></div>
+<script>
+(async()=>{
+ const id=new URLSearchParams(location.search).get("id")||"",el=document.getElementById("asb"),pv=document.getElementById("pv");
+ const kk=/^dig[23]k/.test(id);
+ pv.textContent=kk?"Оқушы жұмысты осылай көреді. Бұл тек қарап шығу, жауаптар сақталмайды. Сыныппен өткізу үшін мұғалім кабинетінде кодпен бастаңыз.":"Так работу видит ученик. Это просмотр, ответы не сохраняются. Чтобы провести работу с классом, запустите её по коду в кабинете учителя.";
+ if(!/^[a-z0-9]+-(sor|soch|mid)\d+$/.test(id)){el.textContent="Работа не найдена.";return}
+ try{const Q=await fetch("assess/"+id+".json").then(r=>{if(!r.ok)throw 0;return r.json()});
+  document.title=Q.title;
+  AS.render(el,Q,{seed:"preview",onSubmit:()=>Promise.reject(new Error(kk?"Бұл қарап шығу ғана, жауаптар жіберілмеді.":"Это просмотр, ответы никуда не отправлены."))});
+ }catch(e){el.textContent="Работа не загрузилась. Обновите страницу."}
+})();
+</script></body></html>

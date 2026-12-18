@@ -472,7 +472,7 @@ RENDER.title = () => {
   </div>
   ${p ? `<div class="pbox"><b>${K("Тақырып жобасы", "Проект темы")}: «${esc(p.name)}»</b>${KK ? `${p.part}-күн, барлығы ${p.parts}: ${esc(p.sub)}.` : `День ${p.part} из ${p.parts}: ${esc(p.sub)}.`}</div>` : ""}
   ${PRAC ? `<div class="pbox prtitle"><b>🛠️ ${K("Бүгін — практикалық сабақ", "Сегодня практический урок")}</b>${esc(PRAC.task)} <span class="muted">(${esc(PRAC.tool)})</span></div>` : ""}
-  <div class="row" style="margin-top:16px"><button class="btn o" data-go="1" style="font-size:19px;padding:14px 26px">▶ ${K("Сабақты бастау", "Начать урок")}</button><span class="muted" style="font-weight:800">${K(`${STAGES.length - 1} кезең · жеке, жұптық және топтық жұмыс`, `${STAGES.length - 1} этапов · индивидуальная, парная и групповая работа`)}</span></div>
+  <div class="row" style="margin-top:16px"><button class="btn o" data-go="1" style="font-size:19px;padding:14px 26px">▶ <span class="tm-on">${K("Сабақты өткізу", "Провести урок")}</span><span class="tm-off">${K("Сабақты бастау", "Начать урок")}</span></button><span class="muted" style="font-weight:800">${K(`${STAGES.length - 1} кезең · жеке, жұптық және топтық жұмыс`, `${STAGES.length - 1} этапов · индивидуальная, парная и групповая работа`)}</span></div>
   <div class="teach" style="margin-top:16px"><b class="h">👩‍🏫 ${K("Сабақтың қысқаша жоспары", "Краткий план урока")}</b>
   <table class="tt">
   <tr><th>${K("Сабақ мақсаты", "Цель урока")}</th><td>${GOALS.length ? GOALS.map(g => (g[0] ? "<b>" + esc(g[0]) + "</b> " : "") + esc(g[1])).join("<br>") : esc(D.lead)}</td></tr>

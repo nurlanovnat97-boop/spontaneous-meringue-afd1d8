@@ -107,6 +107,8 @@ body.read #tb{display:none}
 .gc{display:inline-block;font-size:11px;font-weight:900;border-radius:6px;padding:0 6px;margin:3px 4px 0 0;background:var(--rule);color:var(--acc);border:1px solid var(--line)}
 .ls .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .ls .stu{border:2px solid var(--line);background:var(--paper);font-size:14px}
+.ls a.go,.ls a.stu{display:inline-block;text-decoration:none;color:inherit;border-radius:10px;padding:7px 12px;font-weight:800}
+.ls a.go.po{background:#ffc21a;color:#1b1b1b;border:2px solid #e0a800}
 .sorc{margin:0 0 12px;padding:12px 14px;border-radius:12px;border:2px solid #c2261b;background:var(--paper)}
 .sorc b{color:#c2261b}.sorc p{margin:4px 0 0;font-size:14px}
 .qs{margin:0 0 12px;font-weight:800;color:var(--soft);font-size:14px}
@@ -156,6 +158,7 @@ body.inpanel #panel{display:block}body.inpanel #cover,body.inpanel #book{display
  <nav id="tabs" aria-label="Разделы">
   <a href="#toc" data-tab="book">📚 <span data-i="t_book">Книга</span></a>
   <a href="#links" data-tab="links">🔗 <span data-i="t_links">Ссылки</span></a>
+  <a href="teacher.html" id="cab" hidden>👩‍🏫 <span data-i="t_cab">Кабинет учителя</span></a>
  </nav>
  <button class="tbb" id="thb" aria-label="Тема" title="Тема">🌓</button>
  <select id="lgs" aria-label="Язык"><option value="ru">🌐 Русский</option><option value="kk">🌐 Қазақша</option></select>
@@ -165,7 +168,7 @@ body.inpanel #panel{display:block}body.inpanel #cover,body.inpanel #book{display
   <div>
    <span class="tag" data-i="year">2026–2027 учебный год</span>
    <h1 data-i="brand">Книга уроков</h1>
-   <p data-i="cov">Информатика 5–11 · Цифровая грамотность 2–4 · Робототехника 1–7. Все темы по четвертям, каждый урок с тренажёром, заданиями и отчётом для учителя.</p>
+   <p data-i="cov">Информатика 5–11 · Цифровая грамотность 2–4. Все темы по четвертям, каждый урок с тренажёром, заданиями и отчётом для учителя.</p>
   </div>
   <svg viewBox="0 0 400 220" role="img" aria-label="Сызба: экран с кодом, робот и шестерня">
    <g fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
@@ -228,10 +231,12 @@ function toc(){
  clsPick();
  $('toc').innerHTML=Object.entries(PARTS).map(([p,n])=>[p,tr('p_'+p),C.filter(c=>c.part===p&&(!GR||String(gnum(c))===GR))]).filter(x=>x[2].length).map(([p,n,cs])=>`<div class="subj"><h3>${n}</h3><div class="cl">${cs.map(c=>{const r=c.units.filter(u=>u.ch).length;return `<button data-c="${c.id}" aria-current="${c.id===cur}"><span><b>${esc(c.subj===n?c.grade:c.subj+', '+c.grade)}</b></span><small>${r} ${tr('of')} ${c.units.length}</small></button>`}).join('')}</div></div>`).join('')||`<p>${tr('none')}</p>`;
 }
+let ASX=null;const PO_RE=/Промежуточное оценивание|Аралық бағалау/;
+function poOf(c,u){if(!ASX||c.part!=='dig'||!PO_RE.test(u.topic))return '';const id=c.id+'-mid'+u.q;return ASX.has(id)?id:''}
 function qOf(c){const u=c.units.find(u=>u.ch);return q[c.id]||(u?u.q:1)}
 function page(c){
  const qq=qOf(c),r=c.units.filter(u=>u.ch).length,us=c.units.filter(u=>u.q===qq);
- const L=c.lang==='kk'?{q:'тоқсан',open:'▶ Сабақты бастау',stu:'👀 Оқушы ретінде',soon:'Дайындалуда',les:'сабақ',sor:'БЖБ',cov:'қамтиды',lsn:'сабақтар'}:{q:'четверть',open:'▶ Начать урок',stu:'👀 Как ученик',soon:'Готовится',les:'уроков',sor:'СОР',cov:'проверяет',lsn:'уроки'};
+ const L=c.lang==='kk'?{q:'тоқсан',open:'▶ Сабақты өткізу',po:'📝 Аралық бағалауды өткізу',stu:'👀 Оқушы ретінде',soon:'Дайындалуда',les:'сабақ',sor:'БЖБ',cov:'қамтиды',lsn:'сабақтар'}:{q:'четверть',open:'▶ Провести урок',po:'📝 Провести оценивание',stu:'👀 Как ученик',soon:'Готовится',les:'уроков',sor:'СОР',cov:'проверяет',lsn:'уроки'};
  const nl=us.reduce((a,u)=>a+u.to-u.from+1,0);let prev=us.length?us[0].from:1;
  const sors=us.filter(u=>u.sor).map(u=>{const cov=us.filter(x=>x.from>=prev&&x.to<=u.to),codes=[...new Set(cov.flatMap(x=>x.goals||[]))];const r=`<div class="sorc"><b>📝 ${esc(u.sor)}</b> · ${L.lsn} №${prev}–${u.to}<p>${esc(u.topic)}</p>${codes.length?`<p>${L.cov}: ${codes.map(g=>`<span class="gc">${esc(g)}</span>`).join('')}</p>`:''}</div>`;prev=u.to+1;return r}).join('');
  $('pr').innerHTML=`<div class="top"><button class="back-toc" data-toc>← Оглавление</button></div>
@@ -239,7 +244,7 @@ function page(c){
  <div class="meter">Готово ${r} из ${c.units.length}<i><b style="width:${r/c.units.length*100}%"></b></i></div></div>
  <div class="qt" role="tablist">${[1,2,3,4].map(k=>`<button role="tab" data-q="${k}" aria-selected="${k===qq}">${k} ${L.q}</button>`).join('')}</div>
  <p class="qs">${qq} ${L.q}: ${nl} ${L.les}${us.some(u=>u.sor)?` · ${us.filter(u=>u.sor).map(u=>esc(u.sor)).join(', ')}`:''}</p>${sors}
- <ol class="ls">${us.map(u=>`<li class="${u.ch?'ready':''}"><span class="no">${num(u)}</span><span class="tp">${esc(u.topic)}${u.parts?`<small class="day">${c.lang==='kk'?`${u.part}/${u.parts}-күн`:`День ${u.part} из ${u.parts}`}${u.sub?`: ${esc(u.sub)}`:''}</small>`:''}${u.sor?`<span class="sor">${esc(u.sor)}</span>`:''}${u.sec?`<small>${esc(u.sec)}</small>`:''}${(u.goals||[]).map(g=>`<span class="gc">${esc(g)}</span>`).join('')}</span>${u.ch?`<span class="acts"><button class="go" data-l="${esc(u.ch)}">${L.open}</button><button class="stu" data-s="${esc(u.ch)}">${L.stu}</button></span>`:`<span class="soon">${L.soon}</span>`}</li>`).join('')}</ol>
+ <ol class="ls">${us.map(u=>`<li class="${u.ch?'ready':''}"><span class="no">${num(u)}</span><span class="tp">${esc(u.topic)}${u.parts?`<small class="day">${c.lang==='kk'?`${u.part}/${u.parts}-күн`:`День ${u.part} из ${u.parts}`}${u.sub?`: ${esc(u.sub)}`:''}</small>`:''}${u.sor?`<span class="sor">${esc(u.sor)}</span>`:''}${u.sec?`<small>${esc(u.sec)}</small>`:''}${(u.goals||[]).map(g=>`<span class="gc">${esc(g)}</span>`).join('')}</span>${poOf(c,u)?`<span class="acts"><a class="go po" href="teacher.html?as=${poOf(c,u)}">${L.po}</a><a class="stu" href="assess.html?id=${poOf(c,u)}" target="_blank">${L.stu}</a></span>`:u.ch?`<span class="acts"><button class="go" data-l="${esc(u.ch)}">${L.open}</button><button class="stu" data-s="${esc(u.ch)}">${L.stu}</button></span>`:`<span class="soon">${L.soon}</span>`}</li>`).join('')}</ol>
  ${c.own?`<p class="own">${tr('own')}</p>`:''}`;
 }
 function turn(el,dir,swap){
@@ -308,10 +313,10 @@ document.addEventListener('click',e=>{
 });
 /* ===== EduLab-like: language, theme, panels ===== */
 const I18N={
- ru:{brand:'Книга уроков',t_book:'Книга',t_cat:'Каталог',t_vid:'Видеоуроки',t_robo:'Робоинструкции',t_links:'Ссылки',year:'2026–2027 учебный год',
-  cov:'Информатика 5–11 · Цифровая грамотность 2–4 · Робототехника 1–7. Все темы по четвертям, каждый урок с тренажёром, заданиями и отчётом для учителя.',
+ ru:{brand:'Книга уроков',t_book:'Книга',t_cat:'Каталог',t_vid:'Видеоуроки',t_robo:'Робоинструкции',t_links:'Ссылки',t_cab:'Кабинет учителя',year:'2026–2027 учебный год',
+  cov:'Информатика 5–11 · Цифровая грамотность 2–4. Все темы по четвертям, каждый урок с тренажёром, заданиями и отчётом для учителя.',
   open:'Открыть книгу',toc:'Оглавление',close:'Закрыть книгу',back:'← К урокам класса',
-  hint:'<b>Как дать урок ученикам.</b> Нажмите «▶ Начать урок» на интерактивной доске или отправьте классу ссылку на книгу. «👀 Как ученик» показывает урок глазами ученика. В конце урока ученик пишет имя и отправляет отчёт.',
+  hint:'<b>Как дать урок ученикам.</b> Нажмите «▶ Провести урок» на интерактивной доске или отправьте классу ссылку на книгу. «👀 Как ученик» показывает урок глазами ученика. В конце урока ученик пишет имя и отправляет отчёт.',
   g1:'Начальные классы',g2:'Средние классы',g3:'Старшие классы',all:'Все классы',of:'из',none:'Для этого класса уроков пока нет.',
   p_inf:'Информатика',p_dig:'Цифровая грамотность',p_rob:'Робототехника',own:'По робототехнике КТП нет, темы года подобраны по программе. Их можно поменять.',fail:'Не получилось загрузить книгу. Обновите страницу.',
   cat_h:'Каталог игр и сайтов',cat_s:'Проверенные образовательные сайты по темам и возрасту. Нажмите ☆, чтобы добавить в избранное.',search:'Поиск…',topic:'Все темы',age:'Любой возраст',sort_a:'По алфавиту',sort_p:'Популярные у меня',fav_only:'☆ Избранное',
@@ -321,10 +326,10 @@ const I18N={
   links_h:'Полезные ссылки',links_s:'Всё нужное для урока под рукой. Свои ссылки сохраняются на этом компьютере.',myl:'Мои ссылки',
   add_t:'Название',add_u:'Ссылка (https://…)',add:'+ Добавить',del:'Удалить',bad:'Ссылка должна начинаться с https://',form:'Отчёты учеников (Google Форма)',
   local:'Избранное, счётчики и ваши ссылки хранятся только в этом браузере.'},
- kk:{brand:'Сабақтар кітабы',t_book:'Кітап',t_cat:'Каталог',t_vid:'Бейнесабақтар',t_robo:'Робот нұсқаулығы',t_links:'Сілтемелер',year:'2026–2027 оқу жылы',
-  cov:'Информатика 5–11 · Цифрлық сауаттылық 2–4 · Робототехника 1–7. Барлық тақырып тоқсан бойынша, әр сабақта тренажёр, тапсырмалар және мұғалімге есеп.',
+ kk:{brand:'Сабақтар кітабы',t_book:'Кітап',t_cat:'Каталог',t_vid:'Бейнесабақтар',t_robo:'Робот нұсқаулығы',t_links:'Сілтемелер',t_cab:'Мұғалім кабинеті',year:'2026–2027 оқу жылы',
+  cov:'Информатика 5–11 · Цифрлық сауаттылық 2–4. Барлық тақырып тоқсан бойынша, әр сабақта тренажёр, тапсырмалар және мұғалімге есеп.',
   open:'Кітапты ашу',toc:'Мазмұны',close:'Кітапты жабу',back:'← Сынып сабақтарына',
-  hint:'<b>Сабақты оқушыларға қалай беру.</b> Интерактивті тақтада «▶ Сабақты бастау» батырмасын басыңыз немесе сыныпқа кітап сілтемесін жіберіңіз. «👀 Оқушы ретінде» сабақты оқушы көзімен көрсетеді. Сабақ соңында оқушы атын жазып, есеп жібереді.',
+  hint:'<b>Сабақты оқушыларға қалай беру.</b> Интерактивті тақтада «▶ Сабақты өткізу» батырмасын басыңыз немесе сыныпқа кітап сілтемесін жіберіңіз. «👀 Оқушы ретінде» сабақты оқушы көзімен көрсетеді. Сабақ соңында оқушы атын жазып, есеп жібереді.',
   g1:'Бастауыш сыныптар',g2:'Орта сыныптар',g3:'Жоғары сыныптар',all:'Барлық сынып',of:'/',none:'Бұл сыныпқа әзірге сабақ жоқ.',
   p_inf:'Информатика',p_dig:'Цифрлық сауаттылық',p_rob:'Робототехника',own:'Робототехникаға ҚМЖ жоқ, жылдық тақырыптар бағдарлама бойынша таңдалды. Оларды өзгертуге болады.',fail:'Кітап жүктелмеді. Бетті жаңартыңыз.',
   cat_h:'Ойындар мен сайттар каталогы',cat_s:'Тақырып пен жас бойынша тексерілген білім сайттары. Таңдаулыға қосу үшін ☆ басыңыз.',search:'Іздеу…',topic:'Барлық тақырып',age:'Кез келген жас',sort_a:'Әліпби бойынша',sort_p:'Мен жиі ашатындар',fav_only:'☆ Таңдаулы',
@@ -423,6 +428,10 @@ document.addEventListener('submit',e=>{const fm=e.target.closest('[data-add]');i
 applyLang();
 
 addEventListener('hashchange',show);
+if(/^https?:$/.test(location.protocol)){
+ fetch('assess/index.json').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;ASX=new Set(d.flatMap(c=>c.items.map(i=>i.id)));const c=cur&&course(cur);if(c&&$('book').dataset.v==='course')page(c)}).catch(()=>{});
+ fetch('teacher.html',{method:'HEAD'}).then(r=>{if(r.ok)$('cab').hidden=false}).catch(()=>{});
+}
 fetch('courses.json').then(r=>r.json()).then(d=>{C=d;if(!cur)cur=C[0].id;show()}).catch(()=>{$('msg').textContent=tr('fail')});
 }
 </script>

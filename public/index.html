@@ -13,7 +13,7 @@
 import {ready,notReady,auth,checkAdmin,onAuthStateChanged,signInWithEmailAndPassword,sendPasswordResetEmail,toEmail,$,errRu,SCHOOL_NAME} from "./fb.js";
 if(!ready){notReady();} else {
  $("sn").textContent=SCHOOL_NAME;
- onAuthStateChanged(auth,async u=>{ if(u&&!u.isAnonymous) location.href=(await checkAdmin(u))?"admin.html":"teacher.html"; });
+ onAuthStateChanged(auth,async u=>{ if(u&&!u.isAnonymous) location.href=(await checkAdmin(u))?"admin.html":"book.html"; });
  $("f").onsubmit=async e=>{e.preventDefault();$("msg").className="msg";$("msg").textContent="Вхожу…";
   try{await signInWithEmailAndPassword(auth,toEmail($("em").value),$("pw").value);}catch(er){$("msg").className="msg bad";$("msg").textContent=errRu(er);}};
  $("rst").onclick=async e=>{e.preventDefault();const m=$("em").value.trim();
