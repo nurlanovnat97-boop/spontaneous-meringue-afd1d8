@@ -23,7 +23,7 @@
   <table><thead><tr><th>#</th><th>Ученик</th><th>Этап</th><th>Миссии</th><th>Задания</th><th>Тест</th><th>Монеты</th><th></th></tr></thead><tbody id="rt"></tbody></table></div>
  <div class="card" id="asStart"><h1>СОР и СОЧ онлайн</h1>
   <p class="mut" style="margin-top:-6px">Ученики пишут работу по коду, сайт проверяет её сам. Открытые задания проверяешь ты, потом скачиваешь отчёт в PDF.</p>
-  <div class="row"><div><label>Предмет и класс</label><select id="acs"></select></div><div><label>Работа</label><select id="aw"></select></div></div>
+  <div class="row"><div><label>Предмет и класс</label><select id="acs"></select></div><div><label>Работа</label><select id="aw"></select></div><div style="flex:0 0 150px"><label>Язык работы</label><select id="alg"><option value="ru">Русский</option><option value="kk">Қазақша</option></select></div></div>
   <p class="mut" id="ainfo"></p>
   <div class="row" style="margin-top:6px"><div style="flex:0"><button id="ago">▶ Провести онлайн</button></div>
    <div style="flex:0"><button class="gray" id="akey" type="button">Ключ и дескрипторы</button></div>
@@ -51,11 +51,14 @@ let C=[],me=null,prof=null,unsub=null,curCode=null;
 // ---- СОР / СОЧ ----
 let AI=[],asUnsub=null,asSessUnsub=null,asCode=null,asQ=null,asK=null,asSess=null,asRows=[];
 const loadJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error("нет файла "+u);return r.json()});
-function fillAC(){$("acs").innerHTML=AI.map((c,i)=>`<option value="${i}">${esc(c.subj)} · ${esc(c.grade)}</option>`).join("");fillAW()}
-function fillAW(){const c=AI[+$("acs").value];if(!c)return;$("aw").innerHTML=c.items.map((it,i)=>`<option value="${i}">${esc(it.title)}${it.kind==="sor"?" · "+esc(it.sec):""}</option>`).join("");aInfo()}
+const aLg=()=>$("alg").value;
+const isAlt=it=>!!(it&&it.alt&&it.alt===aLg());
+const cAlt=c=>!!(c&&c.items.some(isAlt));
+function fillAC(){const v=$("acs").value;$("acs").innerHTML=AI.map((c,i)=>`<option value="${i}">${esc(cAlt(c)?c.subj_alt:c.subj)} · ${esc(cAlt(c)?c.grade_alt:c.grade)}</option>`).join("");if(v)$("acs").value=v;fillAW()}
+function fillAW(){const c=AI[+$("acs").value];if(!c)return;const v=$("aw").value;$("aw").innerHTML=c.items.map((it,i)=>`<option value="${i}">${esc(isAlt(it)?it.title_alt:it.title)}${it.kind==="sor"?" · "+esc(isAlt(it)?it.sec_alt:it.sec):""}</option>`).join("");if(v&&+v<c.items.length)$("aw").value=v;aInfo()}
 function curA(){const c=AI[+$("acs").value];return c&&c.items[+$("aw").value]}
-function aInfo(){const it=curA();if(!it)return;$("ainfo").textContent=`${it.sec} · ${it.time} мин · максимум ${it.max} баллов`}
-async function getQK(it){return [await loadJ("assess/"+it.id+".json"),await loadJ("assess/"+it.key+".json")]}
+function aInfo(){const it=curA();if(!it)return;$("ainfo").textContent=`${isAlt(it)?it.sec_alt:it.sec} · ${it.time} мин · максимум ${it.max} баллов`}
+async function getQK(it){const x=isAlt(it)?".alt":"";return [await loadJ("assess/"+it.id+x+".json"),await loadJ("assess/"+it.key+x+".json")]}
 function showHtml(html,title){const o=document.createElement("div");o.className="ovl";
  o.innerHTML=`<div class="card asv"><div class="row" style="align-items:center"><h2 style="margin:0">${esc(title)}</h2><div style="flex:0"><button data-p>🖨 Печать</button></div><div style="flex:0"><button class="gray" data-x>Закрыть</button></div></div><div class="asb">${html}</div></div>`;
  document.body.appendChild(o);o.onclick=e=>{if(e.target===o||e.target.closest("[data-x]"))o.remove();if(e.target.closest("[data-p]"))printHtml(html)};}
@@ -63,7 +66,7 @@ function printHtml(html){$("printArea").innerHTML=html;window.print()}
 async function aStart(){const it=curA(),c=AI[+$("acs").value];$("ago").disabled=true;$("am").className="msg";$("am").textContent="Создаю работу…";
  for(let t=0;t<5;t++){const k=code6();const ref=doc(db,"sessions",k);
   try{const ex=await getDoc(ref);if(ex.exists())continue;
-   await setDoc(ref,{teacher:me.uid,teacherName:prof.name||me.email,kind:"as",aid:it.id,akey:it.key,lesson:"",title:it.title,course:c.course,subj:c.subj,group:c.grade,open:true,grades:{},created:serverTimestamp()});
+   await setDoc(ref,{teacher:me.uid,teacherName:prof.name||me.email,kind:"as",aid:it.id,akey:it.key,alt:isAlt(it),lesson:"",title:isAlt(it)?it.title_alt:it.title,course:c.course,subj:isAlt(it)?c.subj_alt:c.subj,group:isAlt(it)?c.grade_alt:c.grade,open:true,grades:{},created:serverTimestamp()});
    $("am").textContent="";$("ago").disabled=false;openAsLive(k);return}catch(e){$("am").className="msg bad";$("am").textContent=errRu(e);$("ago").disabled=false;return}}
  $("ago").disabled=false}
 async function openAsLive(k){if(unsub){unsub();unsub=null}$("live").classList.add("hide");$("startCard").classList.remove("hide");
@@ -71,7 +74,7 @@ async function openAsLive(k){if(unsub){unsub();unsub=null}$("live").classList.ad
  const url=joinUrl(k);$("ajl").textContent=new URL("join.html",location.href).host+"/join.html";$("aqr").innerHTML="";try{new QRCode($("aqr"),{text:url,width:170,height:170})}catch(e){}
  const s0=await getDoc(doc(db,"sessions",k));asSess=s0.data()||{};
  try{const all=await loadJ("assess/index.json");let key=asSess.akey;if(!key)for(const c of all)for(const it of c.items)if(it.id===asSess.aid)key=it.key;
-  asQ=await loadJ("assess/"+asSess.aid+".json");asK=await loadJ("assess/"+key+".json")}catch(e){$("apm").className="msg bad";$("apm").textContent=String(e.message||e);return}
+  const sx=asSess.alt?".alt":"";asQ=await loadJ("assess/"+asSess.aid+sx+".json");asK=await loadJ("assess/"+key+sx+".json")}catch(e){$("apm").className="msg bad";$("apm").textContent=String(e.message||e);return}
  $("alt").textContent=`${asSess.subj||""} · ${asSess.group||""} · ${asQ.title} · ${asQ.sec||""}`;
  if(asSessUnsub)asSessUnsub();asSessUnsub=onSnapshot(doc(db,"sessions",k),d=>{asSess=d.data()||{};$("aend").disabled=!asSess.open;$("aend").textContent=asSess.open?"Закончить работу":"Работа закончена";drawAs()});
  if(asUnsub)asUnsub();asUnsub=onSnapshot(collection(db,"sessions",k,"students"),snap=>{asRows=snap.docs.map(d=>({id:d.id,...d.data()}));drawAs()},e=>{$("art").innerHTML='<tr><td colspan="8" class="msg bad">'+esc(errRu(e))+'</td></tr>'});}
@@ -168,6 +171,7 @@ if(!ready){notReady();} else {
   if(!prof||!prof.active){$("blocked").classList.remove("hide");return}
   $("who").textContent=prof.name||u.email;$("app").classList.remove("hide");
   C=await fetch("courses.json").then(r=>r.json());fillCourses();history();
+  try{const l=localStorage.getItem("bk:lang");if(l==="kk"||l==="ru")$("alg").value=l}catch(e){}
   try{AI=await loadJ("assess/index.json");fillAC()}catch(e){$("asStart").classList.add("hide")}
   const pa=new URLSearchParams(location.search).get("as");
   if(pa&&AI){const ci=AI.findIndex(c=>c.items.some(i=>i.id===pa));if(ci>=0){$("acs").value=ci;fillAW();$("aw").value=AI[ci].items.findIndex(i=>i.id===pa);aInfo();
@@ -176,7 +180,7 @@ if(!ready){notReady();} else {
  });
  $("pwb").onclick=async()=>{const p=prompt("Новый пароль (от 6 символов):");if(!p)return;
   try{await updatePassword(auth.currentUser,p);alert("Пароль изменён.");}catch(e){alert(errRu(e));}};
- $("acs").onchange=fillAW;$("aw").onchange=aInfo;$("ago").onclick=aStart;
+ $("acs").onchange=()=>{$("aw").value="";fillAW()};$("aw").onchange=aInfo;$("alg").onchange=()=>{try{localStorage.setItem("bk:lang",aLg())}catch(e){}fillAC()};$("ago").onclick=aStart;
  $("akey").onclick=async()=>{const it=curA();try{const [Q,K]=await getQK(it);showHtml(AS.keyHtml(Q,K),it.title+": ключ и дескрипторы")}catch(e){alert(e.message||e)}};
  $("asheet").onclick=async()=>{const it=curA();try{const [Q]=await getQK(it);showHtml(AS.sheetHtml(Q),it.title+": бумажный вариант")}catch(e){alert(e.message||e)}};
  $("acp").onclick=()=>{navigator.clipboard.writeText(joinUrl(asCode)).then(()=>{$("acp").textContent="Скопировано ✓"})};

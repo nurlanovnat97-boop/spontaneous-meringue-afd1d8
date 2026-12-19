@@ -23,7 +23,7 @@ const closedMsg=e=>(e&&e.code==="permission-denied")?"Учитель уже за
 async function startAssess(S,code,name,cred){
  const ex=await getDoc(ref).catch(()=>null);const mine=ex&&ex.exists()?ex.data():{};
  await setDoc(ref,{name,group:S.group||"",joined:mine.joined||serverTimestamp()},{merge:true});
- const Q=await fetch("assess/"+encodeURIComponent(S.aid)+".json").then(r=>{if(!r.ok)throw new Error("Работа не найдена");return r.json()});
+ const Q=await fetch("assess/"+encodeURIComponent(S.aid)+(S.alt?".alt":"")+".json").then(r=>{if(!r.ok)throw new Error("Работа не найдена");return r.json()});
  localStorage.setItem("site:join",JSON.stringify({code,name}));
  document.title=(S.title||Q.title)+" · "+name;$("form").classList.add("hide");$("asb").classList.remove("hide");
  window.AS.render($("asb"),Q,{seed:cred.uid,ans:mine.ans||{},readonly:!!mine.done,

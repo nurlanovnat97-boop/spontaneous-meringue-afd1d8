@@ -5,12 +5,22 @@
 <script>
 (async()=>{
  const id=new URLSearchParams(location.search).get("id")||"",el=document.getElementById("asb"),pv=document.getElementById("pv");
- const kk=/^dig[23]k/.test(id);
- pv.textContent=kk?"Оқушы жұмысты осылай көреді. Бұл тек қарап шығу, жауаптар сақталмайды. Сыныппен өткізу үшін мұғалім кабинетінде кодпен бастаңыз.":"Так работу видит ученик. Это просмотр, ответы не сохраняются. Чтобы провести работу с классом, запустите её по коду в кабинете учителя.";
- if(!/^[a-z0-9]+-(sor|soch|mid)\d+$/.test(id)){el.textContent="Работа не найдена.";return}
- try{const Q=await fetch("assess/"+id+".json").then(r=>{if(!r.ok)throw 0;return r.json()});
-  document.title=Q.title;
-  AS.render(el,Q,{seed:"preview",onSubmit:()=>Promise.reject(new Error(kk?"Бұл қарап шығу ғана, жауаптар жіберілмеді.":"Это просмотр, ответы никуда не отправлены."))});
- }catch(e){el.textContent="Работа не загрузилась. Обновите страницу."}
+ const T={kk:"Оқушы жұмысты осылай көреді. Бұл тек қарап шығу, жауаптар сақталмайды. Сыныппен өткізу үшін мұғалім кабинетінде кодпен бастаңыз.",ru:"Так работу видит ученик. Это просмотр, ответы не сохраняются. Чтобы провести работу с классом, запустите её по коду в кабинете учителя."};
+ const kk0=/^dig[23]k/.test(id);
+ if(!/^[a-z0-9]+-(sor|soch|mid)\d+$/.test(id)){el.textContent=kk0?"Жұмыс табылмады.":"Работа не найдена.";return}
+ const get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
+ let want=null;try{want=localStorage.getItem("bk:lang")}catch(e){}
+ let Q0,QA=null;
+ try{Q0=await get("assess/"+id+".json")}catch(e){el.textContent=kk0?"Жұмыс жүктелмеді. Бетті жаңартыңыз.":"Работа не загрузилась. Обновите страницу.";return}
+ try{QA=await get("assess/"+id+".alt.json")}catch(e){QA=null}
+ let cur=(QA&&want&&want!==Q0.lang&&QA.lang===want)?QA:Q0;
+ const bar=document.createElement("p");bar.style.cssText="max-width:900px;margin:8px auto 0;text-align:right";
+ const btn=document.createElement("button");btn.type="button";btn.style.cssText="font:700 15px Nunito,system-ui,sans-serif;padding:8px 14px;border-radius:10px;border:0;background:#1e6fd9;color:#fff;cursor:pointer";
+ bar.appendChild(btn);if(QA)pv.after(bar);
+ function show(){const kk=cur.lang==="kk";pv.textContent=kk?T.kk:T.ru;document.documentElement.lang=cur.lang;document.title=cur.title;
+  btn.textContent=kk?"🌐 Русский":"🌐 Қазақша";el.innerHTML="";
+  AS.render(el,cur,{seed:"preview",onSubmit:()=>Promise.reject(new Error(kk?"Бұл қарап шығу ғана, жауаптар жіберілмеді.":"Это просмотр, ответы никуда не отправлены."))});}
+ btn.onclick=()=>{cur=cur===Q0?QA:Q0;try{localStorage.setItem("bk:lang",cur.lang)}catch(e){}show()};
+ show();
 })();
 </script></body></html>
