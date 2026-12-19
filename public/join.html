@@ -9,7 +9,7 @@
 <iframe class="lesson hide" id="fr" title="Урок"></iframe>
 <div id="asb" class="hide"></div>
 <script type="module">
-import {ready,notReady,auth,db,signInAnonymously,signOut,doc,getDoc,setDoc,updateDoc,serverTimestamp,$,errRu} from "./fb.js";
+import {ready,notReady,auth,db,signInAnonymously,signOut,doc,getDoc,setDoc,updateDoc,serverTimestamp,onSnapshot,$,errRu} from "./fb.js";
 const BUN={};function bkey(id){const m=id.match(/^(.*)-(\d+)$/);return m?m[1]+"-"+Math.floor((m[2]-1)/10):id+"-i"}
 async function lessonHtml(id){const k=bkey(id);if(!BUN[k])BUN[k]=fetch("b/"+k+".json").then(r=>r.json());const m=await BUN[k];return m[id]}
 let ref=null,last=0,pend=null,timer=null;
@@ -60,8 +60,11 @@ if(!ready){notReady();} else {
    window.l5Progress=push;
    window.l5Notebook=nb=>{if(!ref)return;const img=String(nb&&nb.img||"");if(!/^data:image\/(jpeg|png);base64,/.test(img)||img.length>900000)throw new Error("big");
     return updateDoc(ref,{nb:{img,txt:String(nb.txt||"").slice(0,4000),pg:+nb.pg||1,t:serverTimestamp()}})};
+   // язык урока выбирает учитель: ученик видит урок на том же языке
+   const okL=l=>l==="ru"||l==="kk";if(okL(S.lang)){try{localStorage.setItem("l5:lang",S.lang)}catch(e){}}
    const h=await lessonHtml(S.lesson);if(!h)throw new Error("урок не найден");
    document.title=S.title||"Урок";$("form").classList.add("hide");const fr=$("fr");fr.classList.remove("hide");fr.srcdoc=h;window.__lh=h;
+   let curL=S.lang;try{onSnapshot(doc(db,"sessions",code),d=>{const v=d.exists()&&d.data();if(!v||!okL(v.lang)||v.lang===curL)return;curL=v.lang;try{localStorage.setItem("l5:lang",v.lang)}catch(e){}if(window.__lh)fr.srcdoc=window.__lh},()=>{})}catch(e){}
   }catch(er){m.className="msg bad";m.textContent=errRu(er);}};
 }
 </script><script>addEventListener("message",e=>{const l=e.data&&e.data.l5lang,fr=document.getElementById("fr");if((l==="ru"||l==="kk")&&fr&&e.source===fr.contentWindow&&window.__lh){try{localStorage.setItem("l5:lang",l)}catch(x){}fr.srcdoc=window.__lh}});</script>

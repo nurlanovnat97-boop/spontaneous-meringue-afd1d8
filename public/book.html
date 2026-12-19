@@ -472,17 +472,17 @@ async function liveFor(id){LV.want=id;lvMsg('');
  if(LV.codeFor!==id)lvHide();
  const c=C.find(c=>c.units.some(u=>u.ch===id)),u=c&&c.units.find(u=>u.ch===id);if(!u){lvHide();return}
  const fb=LV.fb,db=fb.db,key='lv:'+LV.me.uid+':'+id;
- if(LV.code&&LV.codeFor===id)return;
+ if(LV.code&&LV.codeFor===id){if(LV.lang!==c.lang){LV.lang=c.lang;fb.updateDoc(fb.doc(db,'sessions',LV.code),{lang:c.lang}).catch(()=>{})}return}
  if(LV.busy)return;LV.busy=true;
  try{let k=null;
-  try{const o=JSON.parse(localStorage.getItem(key)||'null');if(o&&Date.now()-o.t<5*3600e3){const d=await fb.getDoc(fb.doc(db,'sessions',o.k));const v=d.exists()&&d.data();if(v&&v.open&&v.teacher===LV.me.uid&&v.lesson===id)k=o.k}}catch(e){}
+  try{const o=JSON.parse(localStorage.getItem(key)||'null');if(o&&Date.now()-o.t<5*3600e3){const d=await fb.getDoc(fb.doc(db,'sessions',o.k));const v=d.exists()&&d.data();if(v&&v.open&&v.teacher===LV.me.uid&&v.lesson===id){k=o.k;if(v.lang!==c.lang)await fb.updateDoc(fb.doc(db,'sessions',k),{lang:c.lang}).catch(()=>{})}}}catch(e){}
   let fresh=false;
   if(!k){lvMsg(lvKk()?'Сабақ коды жасалуда…':'Создаю урок для класса…');
    for(let t=0;t<5&&!k;t++){const c6=lvCode(),ref=fb.doc(db,'sessions',c6);const ex=await fb.getDoc(ref);if(ex.exists())continue;
-    await fb.setDoc(ref,{teacher:LV.me.uid,teacherName:LV.prof.name||LV.me.email,lesson:u.ch,title:u.topic,course:c.id,subj:c.subj,group:(c.groups&&c.groups[0])||gl(c),open:true,created:fb.serverTimestamp()});k=c6;fresh=true}
+    await fb.setDoc(ref,{teacher:LV.me.uid,teacherName:LV.prof.name||LV.me.email,lesson:u.ch,title:u.topic,course:c.id,subj:c.subj,group:(c.groups&&c.groups[0])||gl(c),lang:c.lang||'ru',open:true,created:fb.serverTimestamp()});k=c6;fresh=true}
    if(k)try{localStorage.setItem(key,JSON.stringify({k,t:Date.now()}))}catch(e){}}
   lvMsg('');if(LV.want!==id)return;
-  if(k){LV.codeFor=id;lvShow(k);if(fresh)$('lvbox').classList.add('on')}
+  if(k){LV.codeFor=id;lvShow(k);LV.lang=c.lang;if(fresh)$('lvbox').classList.add('on')}
  }catch(e){lvMsg((lvKk()?'Сабақ коды жасалмады: ':'Не получилось создать урок: ')+(fb.errRu?fb.errRu(e):(e.message||e)))}
  finally{LV.busy=false;if(LV.want&&LV.want!==id)liveFor(LV.want)}}
 $('lvqr').onclick=()=>{if(LV.code)$('lvbox').classList.add('on')};

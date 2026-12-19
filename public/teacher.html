@@ -9,7 +9,7 @@
  <div class="card" id="startCard"><h1>Провести урок с классом</h1>
   <div class="row"><div><label>Предмет и класс</label><select id="cs"></select></div>
    <div><label>Класс (группа)</label><select id="gr"></select></div></div>
-  <label>Урок</label><select id="ls"></select>
+  <div class="row"><div><label>Урок</label><select id="ls"></select></div><div style="flex:0 0 150px"><label>Язык урока</label><select id="llg"><option value="ru">Русский</option><option value="kk">Қазақша</option></select></div></div>
   <div class="row" style="margin-top:14px"><div style="flex:0"><button id="go">▶ Провести урок</button></div>
    <div style="flex:0"><a id="pv" target="_blank"><button class="gray" type="button">Посмотреть урок</button></a></div></div>
   <div class="msg" id="sm"></div></div>
@@ -134,7 +134,7 @@ function pv(){$("pv").href="book.html#l-"+$("ls").value}
 async function start(){const c=C[+$("cs").value],u=c.units.find(x=>x.ch===$("ls").value);$("go").disabled=true;$("sm").className="msg";$("sm").textContent="Создаю урок…";
  for(let t=0;t<5;t++){const k=code6();const ref=doc(db,"sessions",k);
   try{const ex=await getDoc(ref);if(ex.exists())continue;
-   await setDoc(ref,{teacher:me.uid,teacherName:prof.name||me.email,lesson:u.ch,title:u.topic,course:c.id,subj:c.subj,group:$("gr").value,open:true,created:serverTimestamp()});
+   await setDoc(ref,{teacher:me.uid,teacherName:prof.name||me.email,lesson:u.ch,title:u.topic,course:c.id,subj:c.subj,group:$("gr").value,lang:$("llg").value,open:true,created:serverTimestamp()});
    try{localStorage.setItem("lv:"+me.uid+":"+u.ch,JSON.stringify({k,t:Date.now()}))}catch(e){}
    $("sm").textContent="";$("go").disabled=false;openLive(k);return}catch(e){$("sm").className="msg bad";$("sm").textContent=errRu(e);$("go").disabled=false;return}}
  $("go").disabled=false}
@@ -171,7 +171,7 @@ if(!ready){notReady();} else {
   if(!prof||!prof.active){$("blocked").classList.remove("hide");return}
   $("who").textContent=prof.name||u.email;$("app").classList.remove("hide");
   C=await fetch("courses.json").then(r=>r.json());fillCourses();history();
-  try{const l=localStorage.getItem("bk:lang");if(l==="kk"||l==="ru")$("alg").value=l}catch(e){}
+  try{const l=localStorage.getItem("bk:lang");if(l==="kk"||l==="ru"){$("alg").value=l;$("llg").value=l}}catch(e){}
   try{AI=await loadJ("assess/index.json");fillAC()}catch(e){$("asStart").classList.add("hide")}
   const pa=new URLSearchParams(location.search).get("as");
   if(pa&&AI){const ci=AI.findIndex(c=>c.items.some(i=>i.id===pa));if(ci>=0){$("acs").value=ci;fillAW();$("aw").value=AI[ci].items.findIndex(i=>i.id===pa);aInfo();
@@ -180,7 +180,7 @@ if(!ready){notReady();} else {
  });
  $("pwb").onclick=async()=>{const p=prompt("Новый пароль (от 6 символов):");if(!p)return;
   try{await updatePassword(auth.currentUser,p);alert("Пароль изменён.");}catch(e){alert(errRu(e));}};
- $("acs").onchange=()=>{$("aw").value="";fillAW()};$("aw").onchange=aInfo;$("alg").onchange=()=>{try{localStorage.setItem("bk:lang",aLg())}catch(e){}fillAC()};$("ago").onclick=aStart;
+ $("acs").onchange=()=>{$("aw").value="";fillAW()};$("aw").onchange=aInfo;$("llg").onchange=()=>{try{localStorage.setItem("bk:lang",$("llg").value);localStorage.setItem("l5:lang",$("llg").value)}catch(e){}};$("alg").onchange=()=>{try{localStorage.setItem("bk:lang",aLg())}catch(e){}fillAC()};$("ago").onclick=aStart;
  $("akey").onclick=async()=>{const it=curA();try{const [Q,K]=await getQK(it);showHtml(AS.keyHtml(Q,K),it.title+": ключ и дескрипторы")}catch(e){alert(e.message||e)}};
  $("asheet").onclick=async()=>{const it=curA();try{const [Q]=await getQK(it);showHtml(AS.sheetHtml(Q),it.title+": бумажный вариант")}catch(e){alert(e.message||e)}};
  $("acp").onclick=()=>{navigator.clipboard.writeText(joinUrl(asCode)).then(()=>{$("acp").textContent="Скопировано ✓"})};
