@@ -45,7 +45,7 @@
 </main>
 <div id="printArea"></div>
 <script type="module">
-import {ready,notReady,auth,db,checkAdmin,onAuthStateChanged,signOut,updatePassword,doc,getDoc,setDoc,updateDoc,collection,query,where,onSnapshot,serverTimestamp,$,esc,errRu,SCHOOL_NAME} from "./fb.js";
+import {ready,notReady,auth,db,checkAdmin,onAuthStateChanged,signOut,updatePassword,doc,getDoc,setDoc,updateDoc,deleteDoc,getDocs,collection,query,where,onSnapshot,serverTimestamp,$,esc,errRu,SCHOOL_NAME} from "./fb.js";
 const STAGES=["Начало","Привет","Разминка","Теория","Миссии","Физминутка","Группа","Тест","Рефлексия","Дом. задание"];
 let C=[],me=null,prof=null,unsub=null,curCode=null;
 // ---- СОР / СОЧ ----
@@ -159,9 +159,17 @@ function showNb(s){if(!s||!s.nb)return;const o=document.createElement("div");o.c
  document.body.appendChild(o);o.onclick=e=>{if(e.target===o||e.target.closest("[data-x]"))o.remove()};}
 function history(){onSnapshot(query(collection(db,"sessions"),where("teacher","==",me.uid)),snap=>{
  const r=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((b.created&&b.created.seconds)||9e9)-((a.created&&a.created.seconds)||9e9)).slice(0,30);
- $("hist").innerHTML=r.map(s=>`<tr><td>${s.created?new Date(s.created.seconds*1000).toLocaleString("ru-RU",{dateStyle:"short",timeStyle:"short"}):""}</td><td>${s.kind==="as"?'<span class="pill">📝</span> ':""}${esc(s.subj)} · ${esc(s.title)}</td><td>${esc(s.group)}</td><td><b>${s.id}</b> ${s.open?'<span class="pill ok">идёт</span>':""}</td><td><button class="gray" data-k="${s.id}">Открыть</button></td></tr>`).join("")||'<tr><td colspan="5" class="mut">Пока нет.</td></tr>';
+ $("hist").innerHTML=r.map(s=>`<tr><td>${s.created?new Date(s.created.seconds*1000).toLocaleString("ru-RU",{dateStyle:"short",timeStyle:"short"}):""}</td><td>${s.kind==="as"?'<span class="pill">📝</span> ':""}${esc(s.subj)} · ${esc(s.title)}</td><td>${esc(s.group)}</td><td><b>${s.id}</b> ${s.open?'<span class="pill ok">идёт</span>':""}</td><td style="white-space:nowrap"><button class="gray" data-k="${s.id}">Открыть</button> <button class="gray" data-del="${s.id}" title="Удалить" aria-label="Удалить ${esc(s.title)}">🗑</button></td></tr>`).join("")||'<tr><td colspan="5" class="mut">Пока нет.</td></tr>';
  const kinds={};r.forEach(x=>kinds[x.id]=x.kind);
- $("hist").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{kinds[b.dataset.k]==="as"?openAsLive(b.dataset.k):openLive(b.dataset.k);scrollTo(0,0)});})}
+ $("hist").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{kinds[b.dataset.k]==="as"?openAsLive(b.dataset.k):openLive(b.dataset.k);scrollTo(0,0)});
+ const byId={};r.forEach(x=>byId[x.id]=x);
+ $("hist").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>delSess(byId[b.dataset.del]));})}
+async function delSess(s){if(!s)return;
+ if(!confirm(`Удалить «${s.title||s.id}» (${s.group||""}, код ${s.id})?\nРезультаты учеников этого урока тоже удалятся. Вернуть их будет нельзя.`))return;
+ try{const st=await getDocs(collection(db,"sessions",s.id,"students"));await Promise.all(st.docs.map(d=>deleteDoc(d.ref)));
+  await deleteDoc(doc(db,"sessions",s.id));try{localStorage.removeItem("lv:"+me.uid+":"+s.lesson)}catch(e){}
+  if(curCode===s.id||asCode===s.id)location.reload()}
+ catch(e){alert("Не получилось удалить: "+errRu(e))}}
 if(!ready){notReady();} else {
  $("sn").textContent=SCHOOL_NAME;$("out").onclick=()=>signOut(auth).then(()=>location.href="index.html");
  onAuthStateChanged(auth,async u=>{
