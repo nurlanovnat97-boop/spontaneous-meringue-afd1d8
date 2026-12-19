@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Игра-повторение</title>
+<style>
+:root{--bg:#0f1b33;--card:#16264a;--tx:#f4f7ff;--mut:#b9c6e8;--acc:#ffc21a;--ok:#2fbf71;--no:#ff6b6b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.4 "Nunito",system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:10px 12px 24px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:8px}
+header h1{font-size:1.25em;margin:0}
+header .sub{color:var(--mut);font-size:.9em}
+.hud{display:flex;gap:10px;align-items:center;margin-left:auto;flex-wrap:wrap}
+.chip{background:var(--card);border:2px solid #2b3f6e;border-radius:999px;padding:4px 12px;font-weight:800}
+.bar{width:140px;height:12px;border-radius:9px;background:#2b3f6e;overflow:hidden}.bar b{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--acc);color:#0b1e3f;border:0;border-radius:12px;padding:10px 16px;font-weight:900;min-height:44px}
+.btn.w{background:var(--card);color:var(--tx);border:2px solid #2b3f6e}
+.stage{position:relative;background:var(--sky,#1b2f5c);border-radius:18px;overflow:hidden;border:3px solid #2b3f6e}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.pad{position:absolute;right:10px;bottom:10px;display:grid;grid-template-columns:repeat(3,48px);gap:4px}
+.pad button{width:48px;height:48px;border-radius:12px;border:2px solid #ffffff55;background:#0b1e3fcc;color:#fff;font-size:20px}
+.pad .e{visibility:hidden}
+.story{position:absolute;left:10px;top:10px;max-width:60%;background:#0b1e3fd9;border-radius:12px;padding:8px 12px;font-size:.95em}
+.ovl{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:14px;z-index:5}
+.ovl[hidden]{display:none}
+.q{background:var(--card);border:3px solid var(--acc);border-radius:18px;max-width:560px;width:100%;padding:18px}
+.q h2{margin:0 0 6px;font-size:1.05em;color:var(--acc)}
+.q .qt{font-size:1.15em;font-weight:800;margin:6px 0 12px}
+.q .op{display:grid;gap:8px}
+.q .op button{text-align:left;background:#0f1b33;color:var(--tx);border:2px solid #2b3f6e;border-radius:12px;padding:12px 14px;min-height:48px;font-weight:700}
+.q .op button:hover,.q .op button:focus-visible{border-color:var(--acc)}
+.q .op button.ok{border-color:var(--ok);background:#1d4d36}.q .op button.no{border-color:var(--no);background:#4d1d26}
+.q .fb{min-height:1.4em;margin-top:10px;font-weight:700}
+.q .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.end{text-align:center}.end .big{font-size:56px}
+.help{color:var(--mut);font-size:.9em;margin-top:8px}
+@media (max-width:600px){.story{max-width:calc(100% - 20px);font-size:.85em}.bar{width:90px}}
+@media (prefers-reduced-motion:reduce){.bar b{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <span style="font-size:28px" id="gIc">🧱</span>
+  <div><h1 id="gT">…</h1><div class="sub" id="gS"></div></div>
+  <div class="hud"><span class="chip" id="gC">0 / 0</span><span class="bar" aria-hidden="true"><b id="gB"></b></span><span class="chip" id="gStar">⭐ 0</span>
+   <button class="btn w" id="gL" title="Язык">🌐</button></div>
+ </header>
+ <div class="stage" id="stage">
+  <canvas id="cv" width="960" height="600" aria-label="Игровой мир"></canvas>
+  <div class="story" id="story"></div>
+  <div class="pad" aria-label="Управление">
+   <span class="e"></span><button data-d="0,-1" aria-label="Вверх">▲</button><span class="e"></span>
+   <button data-d="-1,0" aria-label="Влево">◀</button><button data-d="act" aria-label="Открыть">✋</button><button data-d="1,0" aria-label="Вправо">▶</button>
+   <span class="e"></span><button data-d="0,1" aria-label="Вниз">▼</button><span class="e"></span>
+  </div>
+ </div>
+ <p class="help" id="help"></p>
+</div>
+<div class="ovl" id="ovl" hidden><div class="q" role="dialog" aria-modal="true" aria-labelledby="qh" id="qbox"></div></div>
+<script src="games.js"></script>
+<script>
+(async function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const plain=s=>String(s==null?"":s).replace(/<br\s*\/?>/gi," ").replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").replace(/\s+/g," ").trim();
+const id=new URLSearchParams(location.search).get("id")||"";
+const bkey=i=>{const m=i.match(/^(.*)-(\d+)$/);return m?m[1]+"-"+Math.floor((m[2]-1)/10):i+"-i"};
+let D=null,ALT=null;
+try{const B=await (await fetch("b/"+bkey(id)+".json")).json();const h=B[id];
+ const grab=n=>{const k=h.indexOf("window."+n+"=");if(k<0)return null;const s=k+n.length+8;const e=h.indexOf(";\nwindow.",s);return JSON.parse(h.slice(s,e))};
+ D=grab("L5");ALT=grab("L5ALT");}catch(e){}
+if(!D){document.body.innerHTML='<p style="padding:2em;color:#fff">Урок не найден. / Сабақ табылмады.</p>';return}
+let LG=(()=>{try{return localStorage.getItem("l5:lang")||localStorage.getItem("bk:lang")||""}catch(e){return ""}})();
+if(ALT&&LG===ALT.lang){const t=D;D=ALT;ALT=t}
+const KK=D.lang==="kk",K=(kk,ru)=>KK?kk:ru;document.documentElement.lang=D.lang;
+const COURSE=id.replace(/-\d+$/,""),GRADE=+(COURSE.match(/\d+/)||[7])[0];
+let seed=[...id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)+Date.now()%100000;
+const rnd=()=>{seed=(seed*1103515245+12345)>>>0;return seed/4294967296};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- миры по возрасту: у каждого класса свой ---------- */
+const W={
+ 2:{ic:"🌾",t:K("Блок-ферма","Блок-ферма"),hero:K("фермер","фермер"),item:"🥕",ground:["#7ccf5a","#68b84a"],side:["#8b5a2b","#6d4520"],sky:"#7fc6ff",chest:"#e0a800",
+    story:K("Ферманы жина! Сандықтарды тауып, сұрақтарға жауап бер — әр дұрыс жауап бақшаға жаңа көкөніс қосады.","Собери ферму! Найди сундучки и отвечай на вопросы — каждый верный ответ добавит на грядку овощ."),model:"farm",n:6},
+ 3:{ic:"🐑",t:K("Жайлау-лагерь","Лагерь на джайлау"),hero:K("бақташы","пастух"),item:"🐑",ground:["#8fd16a","#76b956"],side:["#9a6b3c","#7a522b"],sky:"#a6dcff",chest:"#e07a00",
+    story:K("Жайлауда киіз үй тұрғызамыз! Сұраққа дұрыс жауап берсең — киіз үйге жаңа бөлік қосылады.","Ставим юрту на джайлау! За каждый верный ответ к юрте добавляется новая часть."),model:"yurt",n:6},
+ 4:{ic:"🤖",t:K("Роботтар аралы","Остров роботов"),hero:K("инженер","инженер"),item:"⚙️",ground:["#9ad0c2","#7fb9aa"],side:["#5b6b7a","#46535f"],sky:"#8ad8ff",chest:"#ff8a00",
+    story:K("Аралда бөлшектер шашылып қалды. Сандықтарды аш, жауап бер — роботты блок-блоктап құрастыр!","На острове рассыпались детали. Открывай сундуки, отвечай — и собирай робота блок за блоком!"),model:"robot",n:7},
+ 5:{ic:"💎",t:K("Пиксель-кен","Пиксельная шахта"),hero:K("кенші","шахтёр"),item:"💎",ground:["#8a8f98","#767b84"],side:["#5a4632","#45352a"],sky:"#3a4a6a",chest:"#36c2ff",
+    story:K("Кеннің ішінде кристалдар жасырылған. Әр дұрыс жауап бір кристалды қазып шығарады!","В шахте спрятаны кристаллы. Каждый верный ответ откапывает один кристалл!"),model:"gems",n:8},
+ 6:{ic:"🏰",t:K("Аспан қамалы","Небесная крепость"),hero:K("сәулетші","архитектор"),item:"🧱",ground:["#a3e07a","#8ac862"],side:["#c9c2b4","#a9a294"],sky:"#9fd4ff",chest:"#c86bff",
+    story:K("Бұлттардың үстінде қамал саламыз. Дұрыс жауап — мұнараға жаңа қабат!","Строим крепость над облаками. Верный ответ — новый ярус башни!"),model:"castle",n:8},
+ 7:{ic:"🏙️",t:K("Текше-қала","Кубо-город"),hero:K("қала құрылысшысы","градостроитель"),item:"🏠",ground:["#9fa8b5","#8a93a0"],side:["#5c6470","#474e58"],sky:"#8cc7ff",chest:"#ff5fa2",
+    story:K("Өз қалаңды тұрғыз! Сандықтағы сұраққа жауап бер — көшеге жаңа үй шығады.","Построй свой город! Отвечай на вопросы из сундуков — на улице появится новый дом."),model:"city",n:8},
+ 9:{ic:"🛰️",t:K("Орбиталық станция","Орбитальная станция"),hero:K("бортинженер","бортинженер"),item:"🛰️",ground:["#3b4a6b","#2f3d5a"],side:["#232f48","#1b2539"],sky:"#0b1430",chest:"#4be3c1",
+    story:K("Миссия: станцияны жинау. Әр контейнерде тексеру сұрағы бар — дұрыс жауап жаңа модульді қосады.","Миссия: собрать станцию. В каждом контейнере проверочный вопрос — верный ответ стыкует новый модуль."),model:"station",n:9},
+ 10:{ic:"🗝️",t:K("Кибер-зындан","Кибер-подземелье"),hero:K("хакер","хакер"),item:"🔑",ground:["#2d3346","#262b3c"],side:["#181c28","#12151e"],sky:"#090c16",chest:"#7cff6b",
+    story:K("Зынданның есіктері кодпен жабылған. Терминалдарды тауып, дұрыс жауап бер — серверді қосасың.","Двери подземелья закрыты кодом. Найди терминалы и отвечай верно — так ты запустишь сервер."),model:"server",n:10},
+ 11:{ic:"🌐",t:K("Желілік мегаполис","Сетевой мегаполис"),hero:K("желі архитекторы","архитектор сети"),item:"📡",ground:["#24324f","#1e2a43"],side:["#141c2e","#0f1524"],sky:"#070b18",chest:"#ffb84b",
+    story:K("Мегаполистің түйіндері ажыратылған. Әр дұрыс жауап жаңа мұнараны желіге қосады.","Узлы мегаполиса отключены. Каждый верный ответ подключает к сети новую башню."),model:"net",n:10}
+};
+const T=W[GRADE]||W[7];document.documentElement.style.setProperty("--sky",T.sky);
+$("#gIc").textContent=T.ic;$("#gT").textContent=T.t;$("#gS").textContent=`${D.subj} · ${D.grade} · №${D.nr}: ${plain(D.title)}`;document.title=T.t+" · "+plain(D.title);
+$("#story").textContent=T.story;
+$("#help").textContent=K("Басқару: көрсеткі пернелері немесе экрандағы батырмалар. Сандыққа барып ✋ бас немесе сандықты түрт.","Управление: стрелки на клавиатуре или кнопки на экране. Подойди к сундуку и нажми ✋ или просто нажми на сундук.");
+$("#gL").hidden=!ALT;$("#gL").textContent="🌐 "+(KK?"Рус":"Қаз");$("#gL").onclick=()=>{try{localStorage.setItem("l5:lang",ALT.lang);localStorage.setItem("bk:lang",ALT.lang)}catch(e){}location.reload()};
+
+/* ---------- вопросы из самого урока ---------- */
+const NOPT=GRADE<=4?3:4;
+const Q=[];
+const add=(q,ok,wr,ex)=>{q=plain(q);ok=plain(ok);if(!q||!ok)return;const w=[...new Set(wr.map(plain).filter(x=>x&&x!==ok))].slice(0,NOPT-1);if(!w.length)return;Q.push({q,opts:shuf([ok,...w]),ok,ex:plain(ex||"")})};
+(D.quiz||[]).forEach(([q,o,a])=>add(q.replace(/\s*→\s*$/," — ?"),o[a],o.filter((_,i)=>i!==a)));
+(D.missions||[]).filter(m=>m.kind==="pick"&&m.opts).forEach(m=>add(m.t,m.opts[m.a],m.opts.filter((_,i)=>i!==m.a),m.ex));
+const M=D.match||[];M.forEach(([l,r])=>add(K(`«${plain(l)}» — бұл…`,`«${plain(l)}» — это…`),r,shuf(M.map(x=>x[1]))));
+const G=(D.theory||[]).filter(([h,p])=>h&&plain(p).length>10&&!/def |range\(|print\(/.test(plain(p)));
+G.forEach(([h,p])=>{let d=plain(p);d=d.replace(new RegExp(plain(h).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"ig"),"▢▢▢");if(d.length>180)d=d.slice(0,177)+"…";add(K(`Бұл не? «${d}»`,`Что это? «${d}»`),plain(h),shuf(G.map(x=>x[0])))});
+const QS=shuf(Q).slice(0,Math.min(T.n,Q.length));
+if(!QS.length){$("#story").textContent=K("Бұл сабақта ойын үшін сұрақтар жоқ.","В этом уроке нет вопросов для игры.");}
+
+/* ---------- мир: изометрическая карта из блоков ---------- */
+const N=GRADE<=4?7:9,cv=$("#cv"),cx=cv.getContext("2d"),TW=Math.floor(Math.min(900/N,820/N)/2)*2,TH=TW/2,BH=TW*0.5;
+const ox=cv.width/2,oy=Math.max(70,(cv.height-N*TH)/2+30);
+const iso=(x,y,z)=>[ox+(x-y)*TW/2,oy+(x+y)*TH/2-z*BH];
+function shade(c,k){const n=parseInt(c.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.max(0,Math.min(255,r*k|0));g=Math.max(0,Math.min(255,g*k|0));b=Math.max(0,Math.min(255,b*k|0));return `rgb(${r},${g},${b})`}
+function cube(x,y,z,top,side,h){h=h==null?1:h;const [px,py]=iso(x,y,z);const hh=BH*h;
+ cx.beginPath();cx.moveTo(px,py-hh);cx.lineTo(px+TW/2,py+TH/2-hh);cx.lineTo(px,py+TH-hh);cx.lineTo(px-TW/2,py+TH/2-hh);cx.closePath();cx.fillStyle=top;cx.fill();
+ cx.beginPath();cx.moveTo(px-TW/2,py+TH/2-hh);cx.lineTo(px,py+TH-hh);cx.lineTo(px,py+TH);cx.lineTo(px-TW/2,py+TH/2);cx.closePath();cx.fillStyle=shade(side||top,.78);cx.fill();
+ cx.beginPath();cx.moveTo(px+TW/2,py+TH/2-hh);cx.lineTo(px,py+TH-hh);cx.lineTo(px,py+TH);cx.lineTo(px+TW/2,py+TH/2);cx.closePath();cx.fillStyle=shade(side||top,.62);cx.fill();
+ cx.strokeStyle="rgba(0,0,0,.18)";cx.lineWidth=1;cx.stroke()}
+/* модели постройки: список блоков [x,y,z,цвет]; появляются по мере ответов */
+function model(kind){const B=[],a=(x,y,z,c)=>B.push([x,y,z,c]);
+ if(kind==="farm"){[["#ff7a1a"],["#ff7a1a"],["#3fbf3f"],["#ffd23a"],["#e23b3b"],["#7a3fbf"]].forEach((c,i)=>a(i%3,Math.floor(i/3),0,c[0]))}
+ else if(kind==="yurt"){[[0,0],[1,0],[0,1],[1,1]].forEach(([x,y])=>a(x,y,0,"#f3ead7"));a(0,0,1,"#d64b3b");a(1,1,1,"#d64b3b")}
+ else if(kind==="robot"){a(0,0,0,"#5b6b7a");a(1,0,0,"#5b6b7a");a(0,0,1,"#9aa7b4");a(1,0,1,"#9aa7b4");a(0,0,2,"#36c2ff");a(1,0,2,"#36c2ff");a(0,0,3,"#ffd23a")}
+ else if(kind==="gems"){[["#36c2ff"],["#ff4fa2"],["#7cff6b"],["#ffd23a"],["#b26bff"],["#ff7a1a"],["#36c2ff"],["#ffffff"]].forEach((c,i)=>a(i%3,Math.floor(i/3),0,c[0]))}
+ else if(kind==="castle"){for(let z=0;z<4;z++)a(0,0,z,"#d8d2c4");a(1,0,0,"#d8d2c4");a(1,0,1,"#c86bff");a(0,1,0,"#d8d2c4");a(0,1,1,"#c86bff")}
+ else if(kind==="city"){[[0,0,"#ff5fa2"],[1,0,"#36c2ff"],[2,0,"#ffd23a"],[0,1,"#7cff6b"]].forEach(([x,y,c])=>{a(x,y,0,c);a(x,y,1,c)})}
+ else if(kind==="station"){[[0,0],[1,0],[2,0],[1,1],[1,-1]].forEach(([x,y])=>a(x,y+1,0,"#cfd8e6"));a(1,1,1,"#4be3c1");a(0,1,1,"#ffb84b");a(2,1,1,"#ffb84b");a(1,1,2,"#ffffff")}
+ else if(kind==="server"){for(let i=0;i<10;i++)a(i%2,Math.floor(i/2)%3,Math.floor(i/6),i%3?"#2b313f":"#7cff6b")}
+ else{for(let i=0;i<10;i++)a(i%3,Math.floor(i/3)%3,i>=9?1:0,["#ffb84b","#36c2ff","#ff5fa2"][i%3])}
+ return B}
+const MODEL=model(T.model),PLOT=[N-3,0];
+/* поле: высоты, сундуки, герой */
+const H=[];for(let y=0;y<N;y++){H[y]=[];for(let x=0;x<N;x++)H[y][x]=0}
+const free=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(x>=PLOT[0]-1&&y<=2)continue;if(x===0&&y===N-1)continue;free.push([x,y])}
+const deco=shuf(free).slice(0,Math.floor(N*N*0.12));
+const chests=shuf(free.filter(p=>!deco.some(d=>d[0]===p[0]&&d[1]===p[1]))).slice(0,QS.length).map((p,i)=>({x:p[0],y:p[1],q:QS[i],open:false}));
+const hero={x:0,y:N-1};let built=0,stars=0,tries=0,busy=false,wrongTotal=0;
+const DECO={2:["#e23b3b","#3fbf3f"],3:["#f3ead7","#3fbf3f"],4:["#5b6b7a","#9aa7b4"],5:["#5a4632","#8a8f98"],6:["#ffffff","#a3e07a"],7:["#3fbf3f","#c9c2b4"],9:["#ffffff","#5b6b8a"],10:["#3a4256","#2b313f"],11:["#36c2ff","#3a4a6b"]}[GRADE]||["#3fbf3f","#999999"];
+function draw(t){cx.clearRect(0,0,cv.width,cv.height);
+ const items=[];
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++)items.push({k:x+y,z:0,f:()=>cube(x,y,0,(x+y)%2?T.ground[0]:T.ground[1],T.side[0],.6)});
+ deco.forEach(([x,y],i)=>items.push({k:x+y+.5,z:1,f:()=>cube(x,y,.6,DECO[i%2],DECO[i%2],GRADE>=9?.5:.8)}));
+ MODEL.slice(0,built).forEach(([mx,my,mz,c])=>{const x=PLOT[0]+mx,y=PLOT[1]+my;items.push({k:x+y+mz*.01+.6,z:mz,f:()=>cube(x,y,.6+mz,c,c,1)})});
+ MODEL.slice(built).forEach(([mx,my,mz])=>{const x=PLOT[0]+mx,y=PLOT[1]+my;if(mz===0)items.push({k:x+y+.55,z:0,f:()=>{const [px,py]=iso(x,y,.6);cx.setLineDash([4,4]);cx.strokeStyle="rgba(255,255,255,.55)";cx.beginPath();cx.moveTo(px,py);cx.lineTo(px+TW/2,py+TH/2);cx.lineTo(px,py+TH);cx.lineTo(px-TW/2,py+TH/2);cx.closePath();cx.stroke();cx.setLineDash([])}})});
+ chests.forEach(c=>items.push({k:c.x+c.y+.6,z:1,f:()=>{const bob=c.open?0:Math.sin((t||0)/300+c.x)*.06;cube(c.x,c.y,.6+bob,c.open?"#6b7280":T.chest,c.open?"#4b5563":"#7a4a12",.75);if(!c.open){const [px,py]=iso(c.x,c.y,.6+bob+.75);cx.fillStyle="#fff";cx.font=`900 ${TW*.42}px system-ui`;cx.textAlign="center";cx.fillText("?",px,py+TH*.75)}}}));
+ items.push({k:hero.x+hero.y+.7,z:1,f:()=>{cube(hero.x,hero.y,.6,"#2f6be8","#1d4bb0",.55);cube(hero.x,hero.y,1.15,"#ffd7a8","#d9a877",.5);const [px,py]=iso(hero.x,hero.y,1.65);cx.font=`${TW*.35}px system-ui`;cx.textAlign="center";cx.fillText(T.item,px,py+TH*.2)}});
+ items.sort((a,b)=>a.k-b.k||a.z-b.z).forEach(i=>i.f());
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+/* звук */
+let AC=null;const tone=(f,d)=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.06;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}};
+function hud(){const d=chests.filter(c=>c.open).length;$("#gC").textContent=`${T.item} ${d} / ${chests.length}`;$("#gB").style.width=(chests.length?d/chests.length*100:0)+"%";$("#gStar").textContent="⭐ "+stars}
+hud();
+const blocked=(x,y)=>x<0||y<0||x>=N||y>=N||deco.some(d=>d[0]===x&&d[1]===y)||(x>=PLOT[0]&&y<=2&&x<PLOT[0]+3);
+function move(dx,dy){if(busy)return;const nx=hero.x+dx,ny=hero.y+dy;const c=chests.find(c=>!c.open&&c.x===nx&&c.y===ny);if(c){ask(c);return}if(!blocked(nx,ny)){hero.x=nx;hero.y=ny;tone(320,.05)}}
+function near(){return chests.find(c=>!c.open&&Math.abs(c.x-hero.x)+Math.abs(c.y-hero.y)<=1)}
+addEventListener("keydown",e=>{if(!$("#ovl").hidden)return;const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m){e.preventDefault();move(...m)}else if(e.key===" "||e.key==="Enter"){const c=near();if(c){e.preventDefault();ask(c)}}});
+document.querySelectorAll(".pad button").forEach(b=>b.onclick=()=>{const d=b.dataset.d;if(d==="act"){const c=near();if(c)ask(c);else tone(180,.08);return}move(...d.split(",").map(Number))});
+/* нажатие на сундук: герой идёт к нему по шагам */
+cv.addEventListener("click",ev=>{if(busy)return;const r=cv.getBoundingClientRect(),mx=(ev.clientX-r.left)*cv.width/r.width,my=(ev.clientY-r.top)*cv.height/r.height;
+ let best=null,bd=1e9;chests.filter(c=>!c.open).forEach(c=>{const [px,py]=iso(c.x,c.y,1);const d=Math.hypot(px-mx,py+TH/2-my);if(d<bd){bd=d;best=c}});
+ if(best&&bd<TW){walkTo(best)}});
+function walkTo(c){busy=true;const step=()=>{const dx=Math.sign(c.x-hero.x),dy=Math.sign(c.y-hero.y);if(Math.abs(c.x-hero.x)+Math.abs(c.y-hero.y)<=1){busy=false;ask(c);return}
+ let moved=false;if(dx&&!blocked(hero.x+dx,hero.y)&&!chests.some(o=>!o.open&&o!==c&&o.x===hero.x+dx&&o.y===hero.y)){hero.x+=dx;moved=true}
+ else if(dy&&!blocked(hero.x,hero.y+dy)&&!chests.some(o=>!o.open&&o!==c&&o.x===hero.x&&o.y===hero.y+dy)){hero.y+=dy;moved=true}
+ if(!moved){busy=false;ask(c);return}tone(320,.04);setTimeout(step,140)};step()}
+/* вопрос */
+function ask(c){if(c.open)return;tries=0;const q=c.q,box=$("#qbox");
+ box.innerHTML=`<h2 id="qh">${T.ic} ${K("Сұрақ","Вопрос")} ${chests.filter(x=>x.open).length+1} / ${chests.length}</h2><div class="qt">${esc(q.q)}</div><div class="op">${q.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join("")}</div><div class="fb" id="qf" aria-live="polite"></div><div class="row">${"speechSynthesis" in window&&GRADE<=6?`<button class="btn w" id="qs">🔊 ${K("Тыңдау","Прослушать")}</button>`:""}<button class="btn w" id="qx">${K("Кейін","Позже")}</button></div>`;
+ $("#ovl").hidden=false;box.querySelector(".op button").focus();
+ const qs=$("#qs");if(qs)qs.onclick=()=>{try{const u=new SpeechSynthesisUtterance(q.q+". "+q.opts.join(". "));u.lang=KK?"kk-KZ":"ru-RU";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+ $("#qx").onclick=()=>{$("#ovl").hidden=true};
+ box.querySelectorAll(".op button").forEach(b=>b.onclick=()=>{const o=q.opts[+b.dataset.i],f=$("#qf");if(b.classList.contains("no"))return;
+  if(o===q.ok){b.classList.add("ok");tone(660,.12);setTimeout(()=>tone(880,.15),110);if(!tries)stars++;c.open=true;built=Math.min(MODEL.length,Math.round(chests.filter(x=>x.open).length/chests.length*MODEL.length));
+   f.style.color="var(--ok)";f.textContent=(tries?K("Дұрыс! ","Верно! "):K("Керемет! Бірден дұрыс! ","Отлично! С первой попытки! "))+(q.ex||"");hud();
+   setTimeout(()=>{$("#ovl").hidden=true;if(chests.every(x=>x.open))finish()},q.ex?1600:900)}
+  else{tries++;wrongTotal++;b.classList.add("no");tone(160,.2);f.style.color="var(--no)";
+   if(tries>=2){const r=[...box.querySelectorAll(".op button")].find(x=>q.opts[+x.dataset.i]===q.ok);r.classList.add("ok");f.textContent=K("Дұрыс жауап жасылмен белгіленді. Оны бас.","Правильный ответ отмечен зелёным. Нажми его.")}
+   else f.textContent=K("Тағы бір рет ойлан!","Подумай ещё разок!")}});}
+function finish(){built=MODEL.length;const all=chests.length,pct=all?Math.round(stars/all*100):0;const st=pct>=90?3:pct>=60?2:1;
+ const box=$("#qbox");box.innerHTML=`<div class="end"><div class="big">${T.ic}</div><h2 id="qh">${K("Құрылыс аяқталды!","Постройка готова!")}</h2><p class="qt">${"⭐".repeat(st)}${"☆".repeat(3-st)}</p><p>${K(`Бірден дұрыс: ${stars} / ${all}. Тақырып: «${esc(plain(D.title))}».`,`С первой попытки: ${stars} из ${all}. Тема: «${esc(plain(D.title))}».`)}</p><div class="row" style="justify-content:center"><button class="btn" id="again">↺ ${K("Қайта ойнау","Сыграть ещё")}</button><button class="btn w" id="close">${K("Әлемге қарау","Посмотреть мир")}</button></div></div>`;
+ $("#ovl").hidden=false;[0,1,2].forEach(i=>setTimeout(()=>tone(520+i*180,.18),i*150));$("#again").onclick=()=>location.reload();$("#close").onclick=()=>{$("#ovl").hidden=true};$("#again").focus();}
+if(location.hash==="#t")window.__g={chests,ask};
+$("#ovl").addEventListener("keydown",e=>{if(e.key==="Escape")$("#ovl").hidden=true});
+})();
+</script>
+</body>
+</html>

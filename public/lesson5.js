@@ -1367,8 +1367,9 @@ RENDER.home = () => teachBox("home") + bot(K("Рақмет, көмекшім! Ү
  <div class="fb show hint">${K("Барлық суреттер мен дыбыстар код арқылы жасалған. Сабақ кез келген браузерде жұмыс істейді.", "Все рисунки и звуки созданы программно. Урок работает в любом браузере.")}</div>` + navBtns();
 
 /* игры учителя по теме урока (games.js рядом с уроком) */
-function fillGames(){ const box = $("#gamesBox"); if (!box || !window.gamesFor) return; const G = window.gamesFor(D.id); if (!G.length) { box.innerHTML = ""; return; }
-  box.innerHTML = `<h2 style="margin-top:22px">🎮 ${K("Тақырып бойынша ойындар", "Игры по теме урока")}</h2><div class="lgrid">${G.map(g => `<a class="lcard" style="display:block;text-decoration:none;color:inherit" href="${esc(window.gameUrl(g))}" target="_blank" rel="noopener noreferrer"><h3>${g.ic} ${esc(KK ? g.kk : g.ru)}</h3><p>${K("Ойынды жаңа бетте ашу →", "Открыть игру в новой вкладке →")}</p></a>`).join("")}</div>`; }
+function fillGames(){ const box = $("#gamesBox"); if (!box || !window.gamesFor) return; const G = window.gamesFor(D.id), W = window.blockFor ? window.blockFor(D.id) : null; if (!G.length && !W) { box.innerHTML = ""; return; }
+  const wc = W ? `<a class="lcard" style="display:block;text-decoration:none;color:inherit;border:3px solid var(--acc,#ffc21a)" href="${esc(W.url)}" target="_blank" rel="noopener noreferrer"><h3>${W.ic} ${K("Ойын-қайталау", "Игра-повторение")}: ${esc(KK ? W.kk : W.ru)}</h3><p>${K("Бүгінгі тақырыпты блок әлемінде тағы бір рет өт →", "Пройди сегодняшнюю тему ещё раз в блочном мире →")}</p></a>` : "";
+  box.innerHTML = `<h2 style="margin-top:22px">🎮 ${K("Тақырып бойынша ойындар", "Игры по теме урока")}</h2><div class="lgrid">${wc}${G.map(g => `<a class="lcard" style="display:block;text-decoration:none;color:inherit" href="${esc(window.gameUrl(g))}" target="_blank" rel="noopener noreferrer"><h3>${g.ic} ${esc(KK ? g.kk : g.ru)}</h3><p>${K("Ойынды жаңа бетте ашу →", "Открыть игру в новой вкладке →")}</p></a>`).join("")}</div>`; }
 BIND.home = fillGames;
 (() => { if (window.gamesFor) return; const sc = document.createElement("script"); sc.src = "games.js"; sc.onload = fillGames; document.head.appendChild(sc); })();
 
