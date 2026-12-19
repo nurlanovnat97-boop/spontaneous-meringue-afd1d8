@@ -57,7 +57,7 @@ body.inbook #book{display:block}body.inbook #cover{display:none}
 .ls{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .ls li{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:8px 12px}
 .ls .no{font:400 15px/1.1 "Russo One",sans-serif;color:var(--acc)}
-.ls .nob{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 8px;border:2px solid var(--acc);border-radius:10px;background:transparent;cursor:pointer;text-decoration:none;text-align:center}
+.asq{margin:18px 0 6px;padding:12px 12px 4px;border:2px dashed var(--acc);border-radius:14px}.asq h3{margin:0 0 8px;font-size:1.05em}.asq .ls{margin:0}.ls .nob{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 8px;border:2px solid var(--acc);border-radius:10px;background:transparent;cursor:pointer;text-decoration:none;text-align:center}
 .ls .nob:hover,.ls .nob:focus-visible{background:var(--acc);color:var(--paper)}
 .ls .tp{font-weight:700;line-height:1.3}
 .ls .tp small{display:block;color:var(--soft);font-weight:700;font-size:13px}
@@ -246,8 +246,15 @@ function toc(){
  clsPick();
  $('toc').innerHTML=Object.entries(PARTS).map(([p,n])=>[p,tr('p_'+p),C.filter(c=>c.part===p&&(!GR||String(gnum(c))===GR))]).filter(x=>x[2].length).map(([p,n,cs])=>`<div class="subj"><h3>${n}</h3><div class="cl">${cs.map(c=>{const r=c.units.filter(u=>u.ch).length;return `<button data-c="${c.id}" aria-current="${c.id===cur}"><span><b>${esc(c.subj===n?gl(c):c.subj+', '+gl(c))}</b></span><small>${r} ${tr('of')} ${c.units.length}</small></button>`}).join('')}</div></div>`).join('')||`<p>${tr('none')}</p>`;
 }
-let ASX=null;const PO_RE=/Промежуточное оценивание|Аралық бағалау/;
+let ASX=null,ASI=null;const PO_RE=/Промежуточное оценивание|Аралық бағалау/;
 function poOf(c,u){if(!ASX||c.part!=='dig'||!PO_RE.test(u.topic))return '';const id=c.id+'-mid'+u.q;return ASX.has(id)?id:''}
+/* оценивание в конце четверти: 2–4 ПО; 5–9 и ОГН СОР; ЕМН СОР и СОЧ */
+function asOf(c,qq){if(!ASI)return [];const g=ASI[c.id];if(!g)return [];
+ const kinds=c.part==='dig'?['mid']:/^inf1[01]$/.test(c.id)?['sor','soch']:['sor'];
+ return g.items.filter(i=>i.q===qq&&kinds.includes(i.kind)).sort((a,b)=>(a.kind==='soch')-(b.kind==='soch')||a.n-b.n)}
+function asBlock(c,qq,L,shown){const its=asOf(c,qq).filter(i=>!shown.has(i.id));if(!its.length)return '';
+ const kk=c.lang==='kk',t=(i,f)=>(i.lang===c.lang?i[f]:(i[f+'_alt']||i[f]))||'';
+ return `<div class="asq"><h3>📝 ${kk?`${qq}-тоқсан бойынша бағалау`:`Оценивание за ${qq} четверть`}</h3><ol class="ls">${its.map(i=>`<li class="ready"><a class="no nob" href="teacher.html?as=${esc(i.id)}" title="${kk?'📝 Бағалауды өткізу':'📝 Провести оценивание'}">${i.kind==='soch'?(kk?'ТЖБ':'СОЧ'):i.kind==='mid'?(kk?'АБ':'ПО'):(kk?'БЖБ':'СОР')}</a><span class="tp">${esc(t(i,'title'))}<small>${esc([t(i,'sec'),i.time?i.time+' мин':'',i.max?i.max+(kk?' балл':' баллов'):''].filter(Boolean).join(' · '))}</small></span><span class="acts"><a class="go po" href="teacher.html?as=${esc(i.id)}">${kk?'📝 Бағалауды өткізу':'📝 Провести оценивание'}</a><a class="stu" href="assess.html?id=${esc(i.id)}" target="_blank">${L.stu}</a></span></li>`).join('')}</ol></div>`}
 function qOf(c){const u=c.units.find(u=>u.ch);return q[c.id]||(u?u.q:1)}
 function page(c){
  const qq=qOf(c),r=c.units.filter(u=>u.ch).length,us=c.units.filter(u=>u.q===qq);
@@ -260,6 +267,7 @@ function page(c){
  <div class="qt" role="tablist">${[1,2,3,4].map(k=>`<button role="tab" data-q="${k}" aria-selected="${k===qq}">${k} ${L.q}</button>`).join('')}</div>
  <p class="qs">${qq} ${L.q}: ${nl} ${L.les}${us.some(u=>u.sor)?` · ${us.filter(u=>u.sor).map(u=>esc(u.sor)).join(', ')}`:''}</p>${sors}
  <ol class="ls">${us.map(u=>`<li class="${u.ch?'ready':''}">${poOf(c,u)?`<a class="no nob" href="teacher.html?as=${poOf(c,u)}" title="${L.po}">${num(u)}</a>`:u.ch?`<button class="no nob" data-l="${esc(u.ch)}" title="${L.open}">${num(u)}</button>`:`<span class="no">${num(u)}</span>`}<span class="tp">${esc(u.topic)}${u.parts?`<small class="day">${c.lang==='kk'?`${u.part}/${u.parts}-күн`:`День ${u.part} из ${u.parts}`}${u.sub?`: ${esc(u.sub)}`:''}</small>`:''}${u.sor?`<span class="sor">${esc(u.sor)}</span>`:''}${u.sec?`<small>${esc(u.sec)}</small>`:''}${(u.goals||[]).map(g=>`<span class="gc">${esc(g)}</span>`).join('')}</span>${poOf(c,u)?`<span class="acts"><a class="go po" href="teacher.html?as=${poOf(c,u)}">${L.po}</a><a class="stu" href="assess.html?id=${poOf(c,u)}" target="_blank">${L.stu}</a></span>`:u.ch?`<span class="acts"><button class="go" data-l="${esc(u.ch)}">${L.open}</button><button class="stu" data-s="${esc(u.ch)}">${L.stu}</button></span>`:`<span class="soon">${L.soon}</span>`}</li>`).join('')}</ol>
+ ${asBlock(c,qq,L,new Set(us.map(u=>poOf(c,u)).filter(Boolean)))}
  ${c.own?`<p class="own">${tr('own')}</p>`:''}`;
 }
 function turn(el,dir,swap){
@@ -451,7 +459,7 @@ applyLang();
 
 addEventListener('hashchange',show);
 if(/^https?:$/.test(location.protocol)){
- fetch('assess/index.json').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;ASX=new Set(d.flatMap(c=>c.items.map(i=>i.id)));const c=cur&&course(cur);if(c&&$('book').dataset.v==='course')page(c)}).catch(()=>{});
+ fetch('assess/index.json').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;ASX=new Set(d.flatMap(c=>c.items.map(i=>i.id)));ASI=Object.fromEntries(d.map(c=>[c.course,c]));const c=cur&&course(cur);if(c&&$('book').dataset.v==='course')page(c)}).catch(()=>{});
  fetch('teacher.html',{method:'HEAD'}).then(r=>{if(!r.ok)return;$('cab').hidden=false;return import('./fb.js')}).then(fb=>{if(!fb||!fb.ready)return;LV.fb=fb;
   fb.onAuthStateChanged(fb.auth,async u=>{let p=null;
    if(u&&!u.isAnonymous){if(await fb.checkAdmin(u))p={name:'Администратор',active:true};else{const d=await fb.getDoc(fb.doc(fb.db,'users',u.uid)).catch(()=>null);p=d&&d.exists()?d.data():null}}
