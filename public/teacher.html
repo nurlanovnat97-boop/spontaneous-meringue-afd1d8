@@ -172,7 +172,7 @@ if(!ready){notReady();} else {
   $("who").textContent=prof.name||u.email;$("app").classList.remove("hide");
   C=await fetch("courses.json").then(r=>r.json());fillCourses();history();
   try{const l=localStorage.getItem("bk:lang");if(l==="kk"||l==="ru"){$("alg").value=l;$("llg").value=l}}catch(e){}
-  try{AI=await loadJ("assess/index.json");fillAC()}catch(e){$("asStart").classList.add("hide")}
+  try{AI=(await loadJ("assess/index.json")).map(c=>/^inf1[01]$/.test(c.course)?c:Object.assign({},c,{items:c.items.filter(i=>i.kind!=="soch")}));fillAC()}catch(e){$("asStart").classList.add("hide")}
   const pa=new URLSearchParams(location.search).get("as");
   if(pa&&AI){const ci=AI.findIndex(c=>c.items.some(i=>i.id===pa));if(ci>=0){$("acs").value=ci;fillAW();$("aw").value=AI[ci].items.findIndex(i=>i.id===pa);aInfo();
    const card=$("asStart");if(card.scrollIntoView)card.scrollIntoView({behavior:"smooth",block:"start"});card.style.boxShadow="0 0 0 4px #ffc21a";setTimeout(()=>{card.style.boxShadow=""},4000);$("ago").focus({preventScroll:true})}}
