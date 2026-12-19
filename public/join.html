@@ -61,7 +61,8 @@ if(!ready){notReady();} else {
    window.l5Notebook=nb=>{if(!ref)return;const img=String(nb&&nb.img||"");if(!/^data:image\/(jpeg|png);base64,/.test(img)||img.length>900000)throw new Error("big");
     return updateDoc(ref,{nb:{img,txt:String(nb.txt||"").slice(0,4000),pg:+nb.pg||1,t:serverTimestamp()}})};
    const h=await lessonHtml(S.lesson);if(!h)throw new Error("урок не найден");
-   document.title=S.title||"Урок";$("form").classList.add("hide");const fr=$("fr");fr.classList.remove("hide");fr.srcdoc=h;
+   document.title=S.title||"Урок";$("form").classList.add("hide");const fr=$("fr");fr.classList.remove("hide");fr.srcdoc=h;window.__lh=h;
   }catch(er){m.className="msg bad";m.textContent=errRu(er);}};
 }
-</script></body></html>
+</script><script>addEventListener("message",e=>{const l=e.data&&e.data.l5lang,fr=document.getElementById("fr");if((l==="ru"||l==="kk")&&fr&&e.source===fr.contentWindow&&window.__lh){try{localStorage.setItem("l5:lang",l)}catch(x){}fr.srcdoc=window.__lh}});</script>
+</body></html>

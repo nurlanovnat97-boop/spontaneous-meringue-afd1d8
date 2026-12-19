@@ -1235,6 +1235,7 @@ document.body.insertAdjacentHTML("afterbegin", `<div class="top">
  <button class="ic" id="gloBtn" title="${U.gloss}" aria-label="${U.gloss}">📖</button>
  <button class="ic" id="sndBtn" aria-label="🔊">${SOUND ? "🔊" : "🔇"}</button>
  <button class="ic" id="tmBtn" title="${U.teacher}" aria-label="${U.teacher}">👩‍🏫</button>
+ ${window.L5ALT ? `<button class="ic lgb" id="lgBtn" title="${K("Орысша", "Қазақша")}">🌐 ${K("Рус", "Қаз")}</button>` : ""}
 </div><nav class="rail" id="rail"></nav><main id="main"></main>`);
 document.body.appendChild(PARK);
 document.addEventListener("click", e => {
@@ -1243,6 +1244,7 @@ document.addEventListener("click", e => {
   const g = e.target.closest("[data-go]"); if (g) { sfx.click(); go(+g.dataset.go); return; }
   const s = e.target.closest("[data-say]"); if (s) speak(s.parentElement.textContent.replace("🔊", ""));
 });
+if (window.L5ALT) $("#lgBtn").onclick = () => { const l = window.L5ALT.lang; try { localStorage.setItem("l5:lang", l); } catch (e) {} try { if (parent !== window) parent.postMessage({l5lang: l}, "*"); } catch (e) {} setTimeout(() => location.reload(), 60); };
 $("#sndBtn").onclick = () => { SOUND = !SOUND; try { localStorage.setItem("l5:snd", SOUND ? "1" : "0"); } catch (e) {} $("#sndBtn").textContent = SOUND ? "🔊" : "🔇"; };
 const setTM = on => { document.body.classList.toggle("tm", on); $("#tmBtn").classList.toggle("on", on); try { localStorage.setItem("l5:tm", on ? "1" : "0"); } catch (e) {} };
 $("#tmBtn").onclick = () => { setTM(!document.body.classList.contains("tm")); if (STAGES[CUR].id === "play") renderLevels(); };

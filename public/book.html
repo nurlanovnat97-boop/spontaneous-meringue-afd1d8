@@ -252,9 +252,9 @@ function page(c){
  const L=c.lang==='kk'?{q:'тоқсан',open:'▶ Сабақты өткізу',po:'📝 Аралық бағалауды өткізу',stu:'👀 Оқушы ретінде',soon:'Дайындалуда',les:'сабақ',sor:'БЖБ',cov:'қамтиды',lsn:'сабақтар'}:{q:'четверть',open:'▶ Провести урок',po:'📝 Провести оценивание',stu:'👀 Как ученик',soon:'Готовится',les:'уроков',sor:'СОР',cov:'проверяет',lsn:'уроки'};
  const nl=us.reduce((a,u)=>a+u.to-u.from+1,0);let prev=us.length?us[0].from:1;
  const sors=us.filter(u=>u.sor).map(u=>{const cov=us.filter(x=>x.from>=prev&&x.to<=u.to),codes=[...new Set(cov.flatMap(x=>x.goals||[]))];const r=`<div class="sorc"><b>📝 ${esc(u.sor)}</b> · ${L.lsn} №${prev}–${u.to}<p>${esc(u.topic)}</p>${codes.length?`<p>${L.cov}: ${codes.map(g=>`<span class="gc">${esc(g)}</span>`).join('')}</p>`:''}</div>`;prev=u.to+1;return r}).join('');
- $('pr').innerHTML=`<div class="top"><button class="back-toc" data-toc>← Оглавление</button></div>
+ $('pr').innerHTML=`<div class="top"><button class="back-toc" data-toc>← ${c.lang==='kk'?'Мазмұны':'Оглавление'}</button></div>
  <div class="chead"><h2>${esc(c.subj)}, ${esc(gl(c))}</h2>
- <div class="meter">Готово ${r} из ${c.units.length}<i><b style="width:${r/c.units.length*100}%"></b></i></div></div>
+ <div class="meter">${c.lang==='kk'?`Дайын: ${r}/${c.units.length}`:`Готово ${r} из ${c.units.length}`}<i><b style="width:${r/c.units.length*100}%"></b></i></div></div>
  <div class="qt" role="tablist">${[1,2,3,4].map(k=>`<button role="tab" data-q="${k}" aria-selected="${k===qq}">${k} ${L.q}</button>`).join('')}</div>
  <p class="qs">${qq} ${L.q}: ${nl} ${L.les}${us.some(u=>u.sor)?` · ${us.filter(u=>u.sor).map(u=>esc(u.sor)).join(', ')}`:''}</p>${sors}
  <ol class="ls">${us.map(u=>`<li class="${u.ch?'ready':''}"><span class="no">${num(u)}</span><span class="tp">${esc(u.topic)}${u.parts?`<small class="day">${c.lang==='kk'?`${u.part}/${u.parts}-күн`:`День ${u.part} из ${u.parts}`}${u.sub?`: ${esc(u.sub)}`:''}</small>`:''}${u.sor?`<span class="sor">${esc(u.sor)}</span>`:''}${u.sec?`<small>${esc(u.sec)}</small>`:''}${(u.goals||[]).map(g=>`<span class="gc">${esc(g)}</span>`).join('')}</span>${poOf(c,u)?`<span class="acts"><a class="go po" href="teacher.html?as=${poOf(c,u)}">${L.po}</a><a class="stu" href="assess.html?id=${poOf(c,u)}" target="_blank">${L.stu}</a></span>`:u.ch?`<span class="acts"><button class="go" data-l="${esc(u.ch)}">${L.open}</button><button class="stu" data-s="${esc(u.ch)}">${L.stu}</button></span>`:`<span class="soon">${L.soon}</span>`}</li>`).join('')}</ol>
@@ -367,7 +367,13 @@ function tabs(h){const t=PANELS.includes(h)?h:'book';document.querySelectorAll('
 function setTheme(t){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;try{t?localStorage.setItem('bk:theme',t):localStorage.removeItem('bk:theme')}catch(e){}}
 $('thb').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');setTheme(cur==='dark'?'light':'dark')};
 {let t=null;try{t=localStorage.getItem('bk:theme')}catch(e){}if(t)document.documentElement.dataset.theme=t}
-$('lgs').onchange=e=>{LG=e.target.value;try{localStorage.setItem('bk:lang',LG)}catch(e){}applyLang();show()};
+let C0=[],ALT={},LGSET=(()=>{try{return !!localStorage.getItem('bk:lang')}catch(e){return false}})();
+function cview(){return C0.map(c=>{const a=ALT[c.id];if(!LGSET||!a||a.lang!==LG)return c;
+ return Object.assign({},c,{lang:a.lang,subj:a.subj||c.subj,grade:a.grade||c.grade,track:a.track||c.track,groups:a.groups||c.groups,units:c.units.map((u,i)=>Object.assign({},u,a.units[i]||{}))})})}
+function setLG(l){LG=l;LGSET=true;try{localStorage.setItem('bk:lang',LG);localStorage.setItem('l5:lang',LG)}catch(e){}applyLang();C=cview();const fr=$('frame');if(fr)delete fr.dataset.id;show()}
+$('lgs').onchange=e=>setLG(e.target.value);
+addEventListener('message',e=>{const l=e.data&&e.data.l5lang;if((l==='ru'||l==='kk')&&e.source===$('frame').contentWindow)setLG(l)});
+if(LGSET){try{localStorage.setItem('l5:lang',LG)}catch(e){}}
 /* catalog: well-known educational sites */
 const TOP={prog:['Программирование','Бағдарламалау'],ai:['Искусственный интеллект','Жасанды интеллект'],d3:['3D и графика','3D және графика'],rob:['Робототехника и электроника','Робототехника және электроника'],alg:['Алгоритмы и логика','Алгоритмдер және логика'],kb:['Клавиатура и компьютер','Пернетақта және компьютер'],quiz:['Тесты и игры для класса','Сыныпқа арналған тест пен ойындар']};
 const AGE={a:['1–4 класс','1–4 сынып'],b:['5–7 класс','5–7 сынып'],c:['8–11 класс','8–11 сынып']};
@@ -482,7 +488,7 @@ $('lvgo').onclick=()=>$('lvbox').classList.remove('on');
 $('lvbox').addEventListener('click',e=>{if(e.target.id==='lvbox')$('lvbox').classList.remove('on')});
 $('lvend').onclick=async()=>{const k=LV.code;if(!k||!LV.fb)return;if(!confirm(lvKk()?'Сабақты аяқтау керек пе? Оқушылар бұл кодпен кіре алмайды.':'Закончить урок? Ученики больше не смогут войти по этому коду.'))return;
  try{await LV.fb.updateDoc(LV.fb.doc(LV.fb.db,'sessions',k),{open:false});try{localStorage.removeItem('lv:'+LV.me.uid+':'+LV.codeFor)}catch(e){}LV.codeFor=null;lvHide();lvMsg(lvKk()?'Сабақ аяқталды. Рейтинг мұғалім кабинетінде.':'Урок закончен. Рейтинг есть в кабинете учителя.')}catch(e){lvMsg(e.message||String(e))}};
-fetch('courses.json').then(r=>r.json()).then(d=>{C=d;if(!cur)cur=C[0].id;show()}).catch(()=>{$('msg').textContent=tr('fail')});
+Promise.all([fetch('courses.json').then(r=>r.json()),fetch('courses_alt.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,a])=>{C0=d;ALT=a;C=cview();if(!cur)cur=C[0].id;show()}).catch(()=>{$('msg').textContent=tr('fail')});
 }
 </script>
 </body>
